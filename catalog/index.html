@@ -133,6 +133,8 @@ label:has(> select:disabled)::after { opacity: .5; }
 .gal-tile:has(.gal-link:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
 .gal-sum { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 4px; font-size: 13px; line-height: 1.4; color: var(--muted); }
 @media (prefers-reduced-motion: no-preference) { .gal-tile { transition: box-shadow .15s, border-color .15s; } }
+.gal-tile[hidden], .gal-group[hidden] { display: none; }
+.gal-empty { color: var(--muted); }
 /* Иконки: сетка глифов шрифта cbuc-icons, по клику копируется символ */
 .ico-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-bottom: 16px; }
 .ico-toolbar label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
@@ -146,7 +148,7 @@ label:has(> select:disabled)::after { opacity: .5; }
 .ico-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--muted); }
 .ico-more { margin-top: 16px; padding: 0; border: 0; background: none; font: inherit; color: var(--link); cursor: pointer; }
 .ico-more[hidden] { display: none; }
-.lib-main { min-width: 0; background: var(--surface); }
+.lib-main { min-width: 0; background: var(--surface); container-type: inline-size; } /* контейнер: демо окна конструктора тянется на его ширину */
 .wrap { max-width: 1200px; padding: 32px max(48px, env(safe-area-inset-right, 0px)) 80px 48px; }
 .lib-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-bottom: 16px; } /* как .ico-toolbar */
 .lib-toolbar label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
@@ -164,6 +166,7 @@ label:has(> select:disabled)::after { opacity: .5; }
   .lib-nav:not(.is-open) > :not(.lib-head) { display: none; }
   .lib-nav.is-open .lib-head { padding-bottom: 16px; }
   .wrap { padding: 20px max(16px, env(safe-area-inset-right, 0px)) 64px max(16px, env(safe-area-inset-left, 0px)); }
+  .bw-room { width: calc(100cqw - 32px); }
 }
 
 .lib-pages { display: grid; gap: 40px; }
@@ -206,6 +209,13 @@ section > p.lead { margin: 0 0 18px; color: var(--muted); max-width: 65ch; }
 .comp p { margin: 0; max-width: 65ch; }
 .stage { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; aspect-ratio: 16 / 9; max-width: 100%; background: var(--bg); }
 .stage iframe { display: block; width: 100%; height: 100%; border: 0; }
+/* Окно конструктора размером с экран зрителя, пропорционально уменьшенное, чтобы целиком влезть в видимую область.
+   Размеры стенда и масштаб ставит JS: --bw-w × --bw-h — экран, --bw-k — масштаб. Ширина области — до правого края, за колонкой текста */
+.bw-stage { position: relative; aspect-ratio: auto; max-width: none; width: calc(var(--bw-w, 1440px) * var(--bw-k, .5)); height: calc(var(--bw-h, 860px) * var(--bw-k, .5)); }
+.bw-stage iframe { position: absolute; left: 0; top: 0; width: var(--bw-w, 1440px); height: var(--bw-h, 860px); transform-origin: 0 0; transform: scale(var(--bw-k, .5)); }
+.bw-room { width: calc(100cqw - 96px); } /* место под стенд: ширина области справа от меню минус поля .wrap */
+.gal-content:has(> .bw-tile) { max-width: none; } /* плитка окна конструктора: экран 1440 × 860 целиком */
+.bw-tile { aspect-ratio: 1440 / 860; }
 
 .comp[hidden] { display: none; }
 .comp-head .comp-tool { align-self: baseline; margin-left: auto; display: flex; align-items: baseline; gap: 6px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
@@ -301,7 +311,7 @@ section > p.lead { margin: 0 0 18px; color: var(--muted); max-width: 65ch; }
 /* Элементы окна без самого окна: .pe даёт им шрифт и токены, фон и тень прячем */
 .pe.pe-bare { width: auto; background: none; box-shadow: none; }
 .pe-bare .pe__rows { width: 100%; }
-.pe-hint-cell { padding-top: 44px; } /* место над меткой под открытую подсказку */
+.pe-hint-cell { padding-top: 44px; min-width: 200px; } /* место над меткой и справа под открытую подсказку */
 /* Виджет: место сверху под тулбар (40px) и по бокам под кружки (10px), содержимое — картинка из макета (_Контент виджета) */
 .wg-grid td { padding: 52px 32px 16px 12px; }
 .wg-grid tr:first-child th + th { padding-left: 12px; } /* подпись столбца — по левому краю виджета */
@@ -347,6 +357,10 @@ section > p.lead { margin: 0 0 18px; color: var(--muted); max-width: 65ch; }
     </nav>
     <nav class="lib-group" aria-label="Конструктор">
       <button type="button" class="lib-group-title" aria-expanded="true">Конструктор</button>
+      <a class="lib-item" href="#builder-window">Конструктор сайтов</a>
+    </nav>
+    <nav class="lib-group" aria-label="Компоненты конструктора">
+      <button type="button" class="lib-group-title" aria-expanded="true">Компоненты конструктора</button>
       <a class="lib-item" href="#widget">Виджет</a>
       <a class="lib-item" href="#toolbar">Плавающий тулбар</a>
       <a class="lib-item" href="#builder-header">Шапка</a>
@@ -429,13 +443,18 @@ section > p.lead { margin: 0 0 18px; color: var(--muted); max-width: 65ch; }
     <section id="all" data-group="all">
       <h2>Все компоненты</h2>
       <p class="lead">Компоненты кита по группам. Нажмите на плитку, чтобы открыть страницу компонента.</p>
+      <div class="ico-toolbar">
+        <input type="search" id="all-q" placeholder="Найти компонент, например кнопка" aria-label="Найти компонент">
+        <span class="ico-count" id="all-count" aria-live="polite"></span>
+      </div>
       <div id="all-body"></div>
+      <p class="gal-empty" id="all-empty" hidden>Ничего не нашлось. Попробуйте другое слово.</p>
     </section>
     <section id="components" data-group="components">
       <article class="comp" id="button">
         <div class="comp-head"><h3>Кнопка</h3><code>components/button</code>
           <label class="comp-tool" for="btn-size">inlineHeight
-            <select id="btn-size"><option value="m" selected>m · 24</option><option value="xl">xl · 32</option><option value="5xl">5xl · 48</option></select>
+            <select id="btn-size"><option value="m" selected>m · 24</option><option value="l">l · 28</option><option value="xl">xl · 32</option><option value="5xl">5xl · 48</option></select>
           </label>
         </div>
         <div id="button-body"></div>
@@ -587,6 +606,11 @@ section > p.lead { margin: 0 0 18px; color: var(--muted); max-width: 65ch; }
       <article class="comp" id="shop">
         <div class="comp-head"><h3>Магазин</h3><code>components/shop</code></div>
         <div id="shop-body"></div>
+      </article>
+      <article class="comp" id="builder-window">
+        <div class="comp-head"><h3>Конструктор сайтов</h3><code>components/builder-window</code></div>
+        <p class="btn-note">Шапка, «Страницы», холст с виджетами и правый сайдбар — компоненты кита builder-header, left-sidebar, widget, right-sidebar и shop; окно задаёт только раскладку. Собрано BuilderWindow.mount: клик по виджету выделяет его, Esc снимает выделение, виджет из магазина встаёт на холст. Макета нет, раскладка из EditorWindow saby-components. Окно размером с ваш экран, уменьшено пропорционально, чтобы поместиться целиком — <a href="../components/builder-window/example/index.html" target="_blank" rel="noopener">открыть пример на весь экран</a>.</p>
+        <div class="bw-room"><div class="stage bw-stage"><iframe id="bw-demo" title="Пример окна конструктора" src="../components/builder-window/example/index.html"></iframe></div></div>
       </article>
       <article class="comp" id="property-editor">
         <div class="comp-head"><h3>Окно редактора свойств</h3><code>components/property-editor</code></div>
@@ -1077,7 +1101,7 @@ section > p.lead { margin: 0 0 18px; color: var(--muted); max-width: 65ch; }
       var demo = !!cls;
       return '<section class="pe lsb__settings' + cls + '" aria-label="Настройки страницы"' + (demo ? '' : ' hidden') + '>' +
         '<header class="pe__head"><label class="pe__name"><input class="pe__name-input" aria-label="Название страницы"' + (demo ? ' value="Меню"' : '') + '></label><div class="pe__cmds">' +
-        '<button type="button" class="pe__reset" aria-label="Сбросить настройки">&#xe629;</button><button type="button" class="pe__done" aria-label="Сохранить">&#xe75e;</button><button type="button" class="pe__close" aria-label="Закрыть">&#xe66c;</button></div></header>' +
+        '<button type="button" class="btn btn--link btn--style-label btn--icon pe__reset" aria-label="Сбросить настройки"><span class="btn__icon">&#xe629;</span></button><button type="button" class="btn btn--filled btn--style-success btn--icon btn--size-l pe__done" aria-label="Сохранить"><span class="btn__icon">&#xe75e;</span></button><button type="button" class="close-button close-button--link-button pe__close" aria-label="Закрыть"></button></div></header>' +
         '<div class="pe__body"><div class="pe__card"><div class="pe__rows">' +
         '<div class="pe__row"><span class="pe__label">Адрес</span><span class="lsb__addr">/<label class="input input--size-l"><span class="input__body"><span class="input__field"><input class="input__control" data-lsb-field="addr" aria-label="Адрес страницы"' + (demo ? ' placeholder="menu"' : '') + '></span></span></label></span></div>' +
         '<div class="pe__row"><span class="pe__label">Доступ</span><button type="button" class="btn btn--link btn--style-link btn--size-m lsb__value" data-lsb-pick="access" aria-haspopup="menu" aria-expanded="false">' + (demo ? 'Без авторизации' : '') + '</button></div></div>' +
@@ -1549,7 +1573,7 @@ section > p.lead { margin: 0 0 18px; color: var(--muted); max-width: 65ch; }
   var PE_G = { reset: '&#xe629;', done: '&#xe75e;', close: '&#xe66c;', icon: '&#xebb9;', percent: '&#xe98e;', back: '&#xeb9e;', hint: '&#xe60a;', corners: '&#xe95f;', sides: '&#xebce;' };
   function peBtn(cls, glyph, label, attrs) { return '<button type="button" class="' + cls + '"' + (attrs || '') + ' aria-label="' + label + '">' + (glyph || '') + '</button>'; }
   function peCmds(resetAttrs) {
-    return '<div class="pe__cmds">' + peBtn('pe__reset', PE_G.reset, 'Сбросить настройки', resetAttrs) + peBtn('pe__done', PE_G.done, 'Сохранить и выйти') + peBtn('pe__close', PE_G.close, 'Закрыть') + '</div>';
+    return '<div class="pe__cmds">' + peBtn('btn btn--link btn--style-label btn--icon pe__reset', '<span class="btn__icon">' + PE_G.reset + '</span>', 'Сбросить настройки', resetAttrs) + peBtn('btn btn--filled btn--style-success btn--icon btn--size-l pe__done', '<span class="btn__icon">' + PE_G.done + '</span>', 'Сохранить и выйти') + peBtn('close-button close-button--link-button pe__close', '', 'Закрыть') + '</div>';
   }
   function peIcon() { return '<span class="pe__icon" aria-hidden="true">' + PE_G.icon + '</span>'; }
   function peHead(inner, resetAttrs) { return '<div class="pe"><header class="pe__head">' + inner + peCmds(resetAttrs) + '</header></div>'; }
@@ -1557,28 +1581,12 @@ section > p.lead { margin: 0 0 18px; color: var(--muted); max-width: 65ch; }
     return '<label class="pe__name pe__name--edit"><input class="pe__name-input" value="' + value + '" placeholder="' + name + '" aria-label="Название"></label>';
   }
   function peMark(cls) {
-    return '<button type="button" class="pe__mark' + (cls || '') + '" aria-label="Вернуть имя"><span class="pe__hint"><span class="pe__hint-icon" aria-hidden="true">' + PE_G.hint + '</span><span class="pe__hint-text">Название виджета</span></span></button>';
+    return '<button type="button" class="pe__mark' + (cls || '') + '" aria-label="Вернуть имя"><span class="pe__hint"><span class="pe__hint-icon" aria-hidden="true">' + PE_G.hint + '</span><span class="btn btn--link btn--style-default btn--size-m pe__hint-text">Название виджета</span></span></button>';
   }
-  function peBox(kind, keys, value) {
-    return '<span class="pe__box pe__box--' + kind + '">' + keys.map(function (k) {
-      return '<input class="pe__box-input pe__box-input--' + k + '" value="' + value + '" aria-label="' + k + '"><i class="pe__box-mark pe__box-mark--' + k + '"></i>';
-    }).join('') + '</span>';
-  }
-  function peRow(label, body, attrs) {
-    return '<div class="pe__row pe__row--style"' + (attrs || '') + '><span class="pe__label pe__label--style">' + label + '</span><div class="pe__row-body">' + body + '</div></div>';
-  }
-  function peX(attrs, cls) { return peBtn('pe__x' + (cls || ''), PE_G.close, 'Убрать', attrs); }
-  function peRadius(open, attrs) {
-    return peRow('Скругления', (open ? peBox('corners', ['tl', 'tr', 'bl', 'br'], 8) : '<label class="pe__num"><span class="pe__corners" aria-hidden="true"></span><input class="pe__num-value" value="8" aria-label="Скругления"></label>') +
-      '<span class="pe__spacer"></span>' + peBtn('pe__switch' + (open ? ' is-active' : ''), PE_G.corners, 'Углы по отдельности', attrs ? ' data-pe-split="corners" data-pe-max="100"' : '') + peX(attrs ? ' data-pe-clear' : ''), attrs);
-  }
-  function peBorder(open, attrs) {
-    return peRow('Границы', peBtn('pe__swatch', '', 'Цвет границы', attrs ? ' data-pe-color="#000000" data-pe-title="Границы"' : ' style="--pe-color: #000"') + peBtn('pe__line', '', 'Тип линии') +
-      (open ? peBox('sides', ['top', 'right', 'bottom', 'left'], 1) : '<label class="pe__num pe__num--edge"><input class="pe__num-value" value="1" aria-label="Толщина"></label>') +
-      '<span class="pe__spacer"></span>' + peBtn('pe__switch' + (open ? ' is-active' : ''), PE_G.sides, 'Стороны по отдельности', attrs ? ' data-pe-split="sides" data-pe-max="20"' : '') + peX(attrs ? ' data-pe-clear' : ''), attrs);
-  }
-  function peBubble(color, alpha, attrs) {
-    return '<button type="button" class="pe__bubble"' + (attrs || ' style="--pe-color: ' + color + (alpha ? '; --pe-alpha: 14%' : '') + '"') + '><span class="pe__swatch' + (alpha ? ' pe__swatch--alpha' : '') + '"></span><span class="pe__bubble-text">' + color.toUpperCase() + '</span></button>';
+  // Строка «Оформления» — редактор PropertyGrid (components/pg-editors), его рисует property-editor.js по data-pe-editor
+  function peEdRow(label, kind, value, attrs) {
+    return '<div class="pe__row pe__row--style"' + (attrs || '') + '><span class="pe__label pe__label--style">' + label + '</span>' +
+      '<div class="pe__row-body" data-pe-editor="' + kind + '" data-pe-value=\'' + JSON.stringify(value) + '\'></div></div>';
   }
   function buildPropertyEditor() {
     var host = document.getElementById('property-editor-body');
@@ -1592,26 +1600,36 @@ section > p.lead { margin: 0 0 18px; color: var(--muted); max-width: 65ch; }
     function row(label, cells) { return '<tr><th>' + label + '</th>' + tds(cells) + '</tr>'; }
 
     var live = '<div class="btn-set"><h4>Окно редактора свойств <code>.pe</code> <span>4625:846</span></h4>' +
-      '<p class="btn-note">Рабочее окно на property-editor.js: чипсы, крестики, название, меню величин, тип линии, раскрытие строк, выбор цвета и окно тени.</p>' +
+      '<p class="btn-note">Рабочее окно на property-editor.js: чипсы, крестики, название, сброс, провал по стрелке у размера в подэкран «Размер». Размер, скругления, границы, тень и фон — редакторы PropertyGrid (pg-editors.js).</p>' +
       '<section class="pe" id="pe-live" aria-label="Редактор свойств"><header class="pe__head">' + peIcon() +
       '<label class="pe__name"><input class="pe__name-input" value="Название виджета" aria-label="Название" spellcheck="false"></label>' +
-      '<button type="button" class="pe__mark" hidden aria-label="Вернуть имя"><span class="pe__hint"><span class="pe__hint-icon" aria-hidden="true">' + PE_G.hint + '</span><span class="pe__hint-text"></span></span></button>' +
+      '<button type="button" class="pe__mark" hidden aria-label="Вернуть имя"><span class="pe__hint"><span class="pe__hint-icon" aria-hidden="true">' + PE_G.hint + '</span><span class="btn btn--link btn--style-default btn--size-m pe__hint-text"></span></span></button>' +
       peCmds() + '</header><div class="pe__body">' +
       '<div class="pe__card"><div class="pe__title">Заголовок группы</div><div class="pe__rows">' + ['Метка', 'Длинная метка', 'Метка'].map(function (l) {
         return '<div class="pe__row"><span class="pe__label">' + l + '</span><span class="pe__editor is-readonly">Редактор</span></div>';
       }).join('') + '</div></div>' +
-      '<div class="pe__card pe__card--size"><div class="pe__size">' + [['w', 'Ширина', 115], ['h', 'Высота', 32]].map(function (d) {
-        return '<span class="pe__label">' + d[1] + '</span><label class="pe__dim pe__dim--auto" data-pe-dim="' + d[0] + '"><input class="pe__dim-value" value="' + d[2] + '" inputmode="numeric" maxlength="4" aria-label="' + d[1] + '"><button type="button" class="pe__dim-unit">по контенту</button></label><span></span>';
-      }).join('') + '</div>' + peBtn('pe__arrow', '', 'Ограничения размера') + '</div>' +
-      '<div class="pe__card"><div class="pe__rows">' + peRadius(false, ' data-pe-row="radius" hidden') + peBorder(false, ' data-pe-row="border" hidden') +
-      peRow('Тень', peBubble('#000000', true, ' data-pe-shadow="#000000" data-pe-opacity="14" data-pe-blur="8"') + peX(' data-pe-clear'), ' data-pe-row="shadow" hidden') +
-      peRow('Фон', peBubble('#a39c97', false, ' data-pe-color="#a39c97" data-pe-title="Фон"') + peX(' data-pe-clear'), ' data-pe-row="background" data-pe-also="shadow" hidden') + '</div></div>' +
+      '<div class="pe__card pe__card--size"><div class="pe__size-editor" data-pe-editor="size" data-pe-value=\'' + JSON.stringify({ w: { mode: 'auto', px: 115, pct: 100 }, h: { mode: 'auto', px: 32, pct: 100 } }) + '\'></div>' +
+      peBtn('arrow-button pe__arrow', '', 'Размер и отступы', ' data-pe-open="size"') + '</div>' +
+      '<div class="pe__card"><div class="pe__rows">' +
+      peEdRow('Скругления', 'radius', { tl: 8, tr: 8, br: 8, bl: 8 }, ' data-pe-row="radius" hidden') +
+      peEdRow('Границы', 'border', { color: '#000000', top: 1, right: 1, bottom: 1, left: 1 }, ' data-pe-row="border" hidden') +
+      peEdRow('Тень', 'shadow', { color: '#000000', opacity: 14, blur: 8 }, ' data-pe-row="shadow" hidden') +
+      peEdRow('Фон', 'background', { color: '#a39c97', opacity: 100 }, ' data-pe-row="background" data-pe-also="shadow" hidden') + '</div></div>' +
       '<div class="pe__chips">' + [['radius', 'Скругления'], ['border', 'Границы'], ['shadow', 'Тень'], ['background', 'Фон']].map(function (c) {
         return '<button type="button" class="chips chips--optional" data-pe-chip="' + c[0] + '"><span class="chips__caption">' + c[1] + '</span></button>';
-      }).join('') + '</div></div></section></div>';
+      }).join('') + '</div></div>' +
+      // Провал по стрелке у размера: подэкран «Размер» — размер с Min/Max и отступы
+      '<div class="pe__screen" data-pe-screen="size" hidden><header class="pe__head">' +
+      '<button type="button" class="back back--size-4xl back--functional-button back--style-default back--icon-primary pe__back" aria-label="Назад"><span class="back__icon"></span></button>' +
+      '<span class="pe__name pe__name--static">Размер</span>' + peCmds() + '</header><div class="pe__body">' +
+      '<div class="pe__card"><div data-pe-editor="size"></div></div>' +
+      '<div class="pe__card"><div class="pe__title">Отступы</div><div class="pge-form">' +
+      '<span class="pge-label">Внутренние</span><div data-pe-editor="padding" data-pe-key="padding"></div>' +
+      '<span class="pge-label">Внешние</span><div data-pe-editor="padding" data-pe-key="margin" data-pe-value=\'' + JSON.stringify({ top: 0, right: 0, bottom: 0, left: 0 }) + '\'></div>' +
+      '</div></div></div></div></section></div>';
 
     var name = '<span class="pe__name">Название виджета</span>', point = '<span class="pe__name">Название пункта</span>', mine = '<span class="pe__name">Мой заголовок</span>';
-    var back = peBtn('pe__back', PE_G.back, 'Назад');
+    var back = '<button type="button" class="back back--size-4xl back--functional-button back--style-default back--icon-primary pe__back" aria-label="Назад"><span class="back__icon"></span></button>';
     var pct = '<span class="pe__icon" aria-hidden="true">' + PE_G.percent + '</span>';
     var heads = set('Шапка окна', '.pe__head', '4608:7879', ths(['Edit=off, Empty=off', 'Edit=on, Empty=on', 'Edit=on, Empty=off']),
       row('Изменяется · Имя по умолчанию', [peHead(peIcon() + name), peHead(peIcon() + peEdit('', 'Название виджета')), peHead(peIcon() + peEdit('Мой заголовок', 'Название виджета'))]) +
@@ -1625,18 +1643,14 @@ section > p.lead { margin: 0 0 18px; color: var(--muted); max-width: 65ch; }
     }).join(''));
     var marks = set('Сброс', '.pe__mark', '4608:7990', ths(['Open=off', 'Open=on', 'hover на тексте']), row('', [bare(peMark()), '<div class="pe-hint-cell">' + bare(peMark(' is-open')) + '</div>',
       '<div class="pe-hint-cell">' + bare(peMark(' is-open').replace('pe__hint-text"', 'pe__hint-text is-hover"')) + '</div>']));
-    var states = [['покой', ''], ['hover', ' is-hover'], ['active', ' is-active']];
-    function btnRows(list) {
-      return list.map(function (b) {
-        return row(b[0], states.map(function (s) { return bare(peBtn(b[1] + s[1], b[2], b[3])); }).concat(b[4] ? [bare(peBtn(b[1], b[2], b[3], ' disabled'))] : [null]));
-      }).join('');
-    }
-    var buttons = set('Кнопки шапки', '.pe__reset, .pe__done, .pe__close, .pe__arrow', '4608:8098, 4608:7662', ths(['покой', 'hover', 'active', 'disabled']), btnRows([
-      ['Сброс', 'pe__reset', PE_G.reset, 'Сбросить', true], ['Сохранить', 'pe__done', PE_G.done, 'Сохранить'], ['Закрыть', 'pe__close', PE_G.close, 'Закрыть'], ['Стрелка', 'pe__arrow', '', 'Ограничения'], ['Назад', 'pe__back', PE_G.back, 'Назад']]));
+    // Кнопки шапки — компоненты кита (button, close-button, back): их состояния — на страницах этих компонентов
+    host.innerHTML = live + heads + names + marks;
 
-    host.innerHTML = live + heads + names + marks + buttons;
-
-    window.PropertyEditor.mount(document.getElementById('pe-live'));
+    window.PropertyEditor.mount(document.getElementById('pe-live'), { actualSize: function (axis) { return axis === 'w' ? 115 : 32; } });
+    // Шапки с меткой «Измененное имя»: клик по метке открывает подсказку, клик мимо закрывает
+    Array.prototype.forEach.call(host.querySelectorAll('.pe-grid .pe'), function (pe) {
+      if (pe.querySelector('.pe__head .pe__mark')) window.PropertyEditor.mount(pe);
+    });
   }
 
   // Мастер-список: «Список» и «Навигация» — таблица «itemType × состояние», переключатель, дерево и заголовок группы.
@@ -1777,9 +1791,9 @@ section > p.lead { margin: 0 0 18px; color: var(--muted); max-width: 65ch; }
     cell.appendChild(tray); document.getElementById('te-states').appendChild(cell);
   });
 
-  var ROUTES = { all: 'all', icons: 'icons', components: 'components', button: 'components', checkbox: 'components', chips: 'components', 'close-button': 'components', 'arrow-button': 'components', back: 'components', breadcrumbs: 'components', combobox: 'components', 'switch': 'components', tumbler: 'components', tabs: 'components', accordion: 'components', 'scroll-shadow': 'components', input: 'components', toolbar: 'components', widget: 'components', 'builder-header': 'components', 'left-sidebar': 'components', 'right-sidebar': 'components', shop: 'components', 'property-editor': 'components', 'pg-editors': 'components', 'text-editor': 'components', 'master-list': 'components', 'demo-frame': 'components',
+  var ROUTES = { all: 'all', icons: 'icons', components: 'components', button: 'components', checkbox: 'components', chips: 'components', 'close-button': 'components', 'arrow-button': 'components', back: 'components', breadcrumbs: 'components', combobox: 'components', 'switch': 'components', tumbler: 'components', tabs: 'components', accordion: 'components', 'scroll-shadow': 'components', input: 'components', toolbar: 'components', widget: 'components', 'builder-header': 'components', 'left-sidebar': 'components', 'right-sidebar': 'components', shop: 'components', 'property-editor': 'components', 'pg-editors': 'components', 'text-editor': 'components', 'master-list': 'components', 'demo-frame': 'components', 'builder-window': 'components',
     tokens: 'tokens', colors: 'tokens', sizes: 'tokens', shadows: 'tokens' };
-  var COMPS = ['button', 'checkbox', 'chips', 'close-button', 'arrow-button', 'back', 'breadcrumbs', 'combobox', 'switch', 'tumbler', 'tabs', 'accordion', 'scroll-shadow', 'input', 'toolbar', 'widget', 'builder-header', 'left-sidebar', 'right-sidebar', 'shop', 'property-editor', 'pg-editors', 'text-editor', 'master-list', 'demo-frame'], TOKEN_SECTIONS = ['colors', 'sizes', 'shadows'];
+  var COMPS = ['button', 'checkbox', 'chips', 'close-button', 'arrow-button', 'back', 'breadcrumbs', 'combobox', 'switch', 'tumbler', 'tabs', 'accordion', 'scroll-shadow', 'input', 'toolbar', 'widget', 'builder-header', 'left-sidebar', 'right-sidebar', 'shop', 'property-editor', 'pg-editors', 'text-editor', 'master-list', 'demo-frame', 'builder-window'], TOKEN_SECTIONS = ['colors', 'sizes', 'shadows'];
   var group = null, comp = 'button', libNav = document.getElementById('lib-nav'), menuBtn = document.getElementById('lib-menu');
   function nav(sel) { return [].slice.call(document.querySelectorAll(sel)); }
   function setMenu(open) { libNav.classList.toggle('is-open', open); menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
@@ -1827,6 +1841,9 @@ section > p.lead { margin: 0 0 18px; color: var(--muted); max-width: 65ch; }
   // cells — ячейки таблицы примеров [строка, столбец], nodes — блоки целиком, w — ширина копии до уменьшения.
   var TILES = [
     ['Конструктор', [
+      { id: 'builder-window', title: 'Конструктор сайтов', sum: 'Окно редактора из компонентов кита: шапка, «Страницы», холст с виджетами, правый сайдбар с магазином.', nodes: '#bw-demo', wrap: 'stage bw-tile', w: 1440 }
+    ]],
+    ['Компоненты конструктора', [
       { id: 'widget', title: 'Виджет', sum: 'Рамка при наведении и выделении, кружки-плюсы на сторонах, слот для тулбара, пустое состояние.', table: '#widget-body .wg-grid', cells: [[1, 2]] },
       { id: 'toolbar', title: 'Плавающий тулбар', sum: 'Стили default, info и success, кнопки-иконки, удаление, подтверждение, подпись со стрелкой.', table: '#toolbar-body table', cells: [[1, 1]] },
       { id: 'builder-header', title: 'Шапка', sum: 'Шапка окна конструктора: название, размеры экрана, история, масштаб, «Изменить» и «Сохранить».', nodes: '#bhd-edit .bhd__zoom, #bhd-edit .bhd__pill--save, #bhd-edit .close-button', wrap: 'bhd bhd--editing bhd-tile' },
@@ -1899,6 +1916,7 @@ section > p.lead { margin: 0 0 18px; color: var(--muted); max-width: 65ch; }
         frame.appendChild(tileContent(t));
         link.href = '#' + t.id; title.appendChild(link);
         info.appendChild(title); info.appendChild(el('div', 'gal-sum', t.sum));
+        tile.dataset.q = [t.title, t.sum, t.id, g[0]].join(' ').toLowerCase().replace(/ё/g, 'е'); // по чему ищет поиск
         tile.appendChild(frame); tile.appendChild(info); grid.appendChild(tile);
         if (ro) { ro.observe(frame); ro.observe(frame.firstChild); } else fitTile(frame);
       });
@@ -1906,6 +1924,21 @@ section > p.lead { margin: 0 0 18px; color: var(--muted); max-width: 65ch; }
     });
     nav('.gal-preview').forEach(fitTile); // сразу, не дожидаясь наблюдателя
   }
+  // Поиск по плиткам: название, описание, папка компонента и группа. Должны найтись все слова запроса
+  function filterTiles() {
+    var words = document.getElementById('all-q').value.trim().toLowerCase().replace(/ё/g, 'е').split(/\s+/).filter(Boolean), shown = 0, total = 0;
+    nav('#all-body .gal-group').forEach(function (group) {
+      var any = false;
+      [].forEach.call(group.querySelectorAll('.gal-tile'), function (tile) {
+        var ok = words.every(function (w) { return tile.dataset.q.indexOf(w) !== -1; });
+        tile.hidden = !ok; total++; if (ok) { shown++; any = true; }
+      });
+      group.hidden = !any;
+    });
+    document.getElementById('all-empty').hidden = shown > 0;
+    document.getElementById('all-count').textContent = words.length ? shown + ' из ' + total : '';
+  }
+  document.getElementById('all-q').addEventListener('input', filterTiles);
 
   // Иконки. Список собирает tools/icons/build.js: «Имя код шрифты» (1 — cbuc-icons, 2 — cbuc-icons24, 3 — оба)
   var ICON_DATA = '1c e71f 3,1CBitrix eaf4 3,3D eca3 3,AbstrShape ec22 3,AccordionArrowDown e9d7 3,AccordionArrowUp e9d8 3,Actor eb29 3,Add e677 3,AddArea ec25 3,AddButton e694 3,AddButtonNew e95d 3,AddCaption ea5b 3,AddContact eb6b 3,AddForSectoinOfAccordion eb25 3,AddHost eafc 3,AddImage ebd2 3,Addition eae9 3,AdditionalConditions e72b 3,AddMapMarker eacd 3,AddMember ec98 3,AddNote e76e 3,Admin e676 3,Admin2 e760 3,Admin2off e906 3,AdminInfo ea4a 3,AdminOff ec48 3,AdvertisingArrow ea5d 3,AfterScrolling ec15 3,AfterScrollingNull ec16 3,Agent ea43 3,Agreed ea26 3,Airplane ec8e 3,Album e90a 3,Alert e675 3,AlertNull ec42 3,AlignmentBottom e6ef 3,AlignmentCenter e6bf 3,AlignmentLeft e6c0 3,AlignmentMiddle e6f0 3,AlignmentRight e6c1 3,AlignmentTop e6f1 3,AlignmentWidth e6c2 3,AlignmentWidth2 e9fb 3,AllSeason ec07 3,AllSides ebce 3,AllSides2 ebff 3,AmoCrm eb1f 3,And e9ef 3,Android e769 3,Annul eac2 3,AnotherSignatureCenter e674 3,Answers e9ec 3,Antiseptic eb7f 3,ApplyChangesL eaf0 3,ApplyChangesR eaef 3,Arbitrarily eaae 3,Archive e6ec 3,AreaBlur eade 3,AreaGeom eb28 3,ArrangeColumns e6da 3,ArrangeLargeIcons1 e6db 3,ArrangeLargeIcons2 e6dc 3,ArrangeList e708 3,ArrangeList03 e995 3,ArrangeList04 e994 3,ArrangeList1 e6dd 3,ArrangeList2 e6de 3,ArrangeList3 e9c8 3,ArrangePreview e6df 3,ArrangeSmallIconsPreview e720 3,Arrow1730 e692 3,Arrow1730Null e715 3,ArrowBack eb9e 3,ArrowBig e9f3 3,ArrowDown e673 3,ArrowDownNull e716 3,ArrowTimeBackward e9d6 3,ArrowTimeDown eb95 3,ArrowTimeForward e9d5 3,ArrowTimeUp eb94 3,ArrowUp e672 3,arrowUpLeft ec7e 3,ArrowUpNull e717 3,Asterisk eae0 3,Attach e671 3,Attach2 eb6c 3,Attention2 ecb5 3,Attention3 ecb6 3,AttentionAverage ecb7 3,AttentionHigh ecb8 3,AttentionProcessing ea55 3,Author e6f2 3,AutoIndent e9e3 3,AutoIndent2 eac1 3,Autonomcash ea2b 3,AutoNumbering ec2e 3,AutoTuning e9fa 3,Avito eafd 3,babyBoy eb9c 3,BabyGirl ec99 3,Back e69c 3,Back2 e97f 3,BackArrow eaf7 3,Backspace ecb1 3,BAD eb92 3,Badge ea4c 3,Badges eb4d 3,BadToGood e670 3,Ball ec02 3,Bank ea93 3,Bankrupt ec6a 3,Barcode e925 3,Barcode2 ea99 3,BarcodeNon ea81 3,BarcodeScan ecab 3,Baseline ebcf 3,Beauty ebac 3,bed ec1c 3,BeforeScrolling ec13 3,BeforeScrollingNull ec14 3,Bell e69b 3,BellCross eb4e 3,BellFill ec87 3,Bids e68c 3,BidUp e97b 3,BigRemark e9ea 3,BigRemarkNull e9f2 3,Bike eafe 3,Bill e66f 3,Birthday e6a4 3,Bluetooth ec74 3,Blur ec08 3,Bold e6c3 3,Bonus eb57 3,Bonus-EN eba8 3,Boolean eab0 3,Bottle eb4f 3,BringOneStepToBack ec2c 3,BringOneStepToFront ec2b 3,BtArrow eb60 3,Bug ea92 3,Bug-Fill ebf3 3,Bulb ea05 3,Burger ea90 3,Button eb7e 3,Calc e981 3,Calendar e6c4 3,Calendar2 e75f 3,CalendarEdit eca5 3,CalendarLine ecb4 3,Call eadf 3,CallButton ec78 3,CallGroup ead5 3,CallIncoming e68e 3,CallOutgoing e65f 3,CallSaby e99f 3,Cameras eaff 3,CapitalInvestment e74b 3,Car ec8f 3,CarryDiscount e9bb 3,Cashbox e9cf 3,Cashbox2 ea3c 3,CashboxNon eab6 3,Catalog ea9a 3,Cause ea59 3,CbPlus e959 3,CBRF ecb0 3,Celebration ea57 3,Certificate ebed 3,Champagne ea2c 3,Change ebd1 3,ChangeAccount e916 3,ChangeOfOwners ec64 3,ChangeSize eb2b 3,Chat e90f 3,ChatGPT ec17 3,Check e66e 3,Check2 e644 3,Check3 e76f 3,CheckDoc e66d 3,Checkreport eb5e 3,Chest e76b 3,Chibbis ec7a 3,Circle ec21 3,CircleGeom eb2c 3,CircleWIthGap ec23 3,Classifications e918 3,Client ea44 3,Client2 ea9b 3,Client2Null ec97 3,ClientChat eb80 3,Clients ea9c 3,Close e66c 3,CloseCheck eb8e 3,CloseNew ea27 3,Cloud eb84 3,CloudControl e9f4 3,CloudKey2 e9b0 3,CloudKey2None e9af 3,CloudOff eb7a 3,CloudUser e9f9 3,CollapseExpand ea2f 3,CollapseLight e9a8 3,Colorize e664 3,ColorizeNone e907 3,ColorMarker ebb8 3,Column1 e9c7 3,Column2 e9c6 3,CommaSign eadc 3,CommercialSignature e66b 3,Company e66a 3,Company2 e91e 3,Compare ea3d 3,Confluence eb96 3,ConnectionPeriod e9eb 3,ConnectionPeriodNon ea94 3,ContactSearch e704 3,Container ecaa 3,ContainerFill eca9 3,Contrast e9a4 3,Copy e669 3,CopyPhoto eac4 3,Courses eb7b 3,CreateFolder e668 3,CreateFolder2 eb61 3,Crop e6e0 3,CropPic ea1d 3,CrossBold ec36 3,CrossCircle ec38 3,CrossCircleFill ec37 3,Crown e9ee 3,CrownFill eb38 3,CrownNull eaba 3,CrownOff eabe 3,CurlyBrace ec24 3,currency-KZ eba4 3,currency-RU e6a3 3,currency-TM ec00 3,currency-UZ eba6 3,currencyNone-KZ eba5 3,currencyNone-RU e9cd 3,currencyNone-TM ec01 3,currencyNone-UZ eba7 3,currentCurrency e6a3 3,currentCurrencyNone e9cd 3,Curtail e67b 3,CurtailList e658 3,CurtailMessage e6f3 3,Cutlery ea1f 3,CZN eb2d 3,dashedLine ecb9 3,Date ebbc 3,DayBackward e667 3,DayBackwardNull e718 3,DayForward e666 3,DayForwardBsLine e770 3,DayForwardNull e719 3,Decline e665 3,DeepSeek ec19 3,Degradation e94d 3,Delete e663 3,Delete02 e92a 3,DeliveryClub eb58 3,DemonstrationScreen ead0 3,Desktop e90d 3,DesktopComplete e90b 3,DesktopOff e917 3,Detailed eb49 3,DetailList e71a 3,DigitalCurrency eca6 3,Dinner ec6f 3,DinnerTable eca1 3,DinnerTableFill eca2 3,Direction ec43 3,Directory e919 3,Discount e703 3,Discount2 ea9d 3,DiscountCard e71b 3,DiscountCardSale e98e 3,Discrepancies eb21 3,Division eae6 3,DK e691 3,DKEng e9e0 3,DKNone e640 3,DKNoneEng e9de 3,DkOff e800 3,Docsvision ea23 3,Document e661 3,DocumentBase e967 3,DocumentBaseNull eb59 3,DocumentNo eb51 3,DocumentP e6ff 3,DocumentTerm e67a 3,DocumentUnknownType e700 3,DocumentW e6e1 3,DocumentX e6e2 3,DocumentXml e6e3 3,DocumentXmlEdit e900 3,DocumentZip e6e4 3,Dollar e6d6 3,Dolyame ec7d 3,dottedLine ecba 3,DoubleLeftArrow ebfa 3,DoubleRightArrow ebfb 3,Down e996 3,Download ec34 3,DownloadNew ea30 3,DownloadWithSignatures ec3e 3,dragHandle eba3 3,Drop ea51 3,Dwg ea36 3,EdaSakhalin ec7c 3,Edit e660 3,EditComment e60d 3,Edo e679 3,Edo2 e689 3,Egais e905 3,eGov ec0b 3,ElectronicSignature ec3f 3,Email e65e 3,EmailMark ea89 3,EmailNew ea32 3,Embed ebda 3,Eml eaad 3,EmoiconAngry e6a9 3,EmoiconAngryInvert e92d 3,EmoiconAnnoyed e6aa 3,EmoiconAnnoyedInvert eb91 3,EmoiconBlind e6ab 3,EmoiconCool e6ac 3,EmoiconCry e6ad 3,EmoiconDevil e6ae 3,EmoiconDumb e6af 3,EmoiconFacepalm e926 3,EmoiconInlove e6b0 3,EmoiconKiss e6b1 3,EmoiconLaugh e6b2 3,EmoiconLaughInvert e92f 3,EmoiconMoney e6b3 3,EmoiconNerd e6b4 3,EmoiconNeutral e6b5 3,EmoiconNeutralInvert eb90 3,EmoiconPuzzled e6b6 3,EmoiconRofl e6b7 3,EmoiconSad e6b8 3,EmoiconShocked e6b9 3,EmoiconShockedInvert e92e 3,EmoiconSmile e6ba 3,EmoiconSmileInvert eb8f 3,EmoiconSnooze e6bb 3,EmoiconTongue e6bc 3,EmoiconWink e6bd 3,EmoiconYawn e6be 3,EmptyFolderClosed e96c 3,EmptyFolderOpen e96b 3,EmptyMessage e65d 3,EmptyVideoMessage e6fb 3,Enter e927 3,EnterAccount ec9a 3,EnterMan ec9c 3,EnterRight ea04 3,Eo e688 3,Eo2 e687 3,Equally eae8 3,Erase e65c 3,Erase1 eaeb 3,Eraser eaca 3,Euro e6d7 3,Evening ec67 3,Examined e946 3,Exclamation e65b 3,ExclamationCircle eb56 3,ExclamationNarrow ea67 3,Executor eaf8 3,Exit ec35 3,ExitAccount ea16 3,ExitMan eb88 3,Expand e686 3,ExpandDown e802 3,ExpandLight e9aa 3,ExpandList e67d 3,ExpandMessage e6f4 3,ExpandTable eb62 3,ExpandUp e801 3,eye eab9 3,EyeHide ec4a 3,EyeOff ec86 3,EyeShow ec49 3,FaceID ec75 3,Favorite e65a 3,FavoriteHalf eb44 3,FileAccess eb6d 3,Fill e659 3,FillintheInformation ea0f 3,Filter e64f 3,FilterBig ea2d 3,FilterNew e94c 3,FilterSmall e9ac 3,Finger ea4d 3,Fire e657 3,First e980 3,Flag e656 3,FlipHorizontal ec27 3,FlipVertical ec28 3,Flower ec03 3,FNS eb2e 3,Folder e655 3,FolderClosed e96e 3,folderClosedMin eb8b 3,FolderIOS e99a 3,FolderOpen e96d 3,folderOpenMin eb8c 3,Food ec04 3,Footwear eb00 3,Forward e97e 3,ForwardBaseLine eac5 3,FromArchive e69d 3,FSRAR eb2f 3,FSS eb30 3,Fuel ec4f 3,FuelCard ec51 3,FullScrin e95f 3,FurCoat eb01 3,Fx e9f1 3,gasStation ea17 3,GenderM ec60 3,GenderW ec5f 3,GeoCluster e947 3,GeoMarker e948 3,GeoTags ec4e 3,GIF eb1b 3,Gif2 eb42 3,Gift eb7c 3,GigaChat ec79 3,Girl ec58 3,Gmail ea3b 3,GooglePlus e763 3,GoTo eb1c 3,Gradient eb9d 3,Group e92b 3,GroupCall ebb5 3,Groups e654 3,GroupTabsDown e9e6 3,GroupTabsLeft e9e4 3,GroupTabsRight e9e5 3,GroupTabsUp e9e7 3,Guy eb9a 3,Hand e721 3,HandHouse ec65 3,Handshake ea7f 3,Handwrite1 e653 3,Handwrite2 e652 3,HangUp eb52 3,HardDrive e705 3,HashSign eae4 3,Header1 ebd3 3,Header2 ebd4 3,Header3 ebd5 3,Header4 ebd6 3,Header5 ebd7 3,Header6 ebd8 3,HeaderBottom e922 3,HeaderColumn ebec 3,HeaderRow ebeb 3,HeaderTop e923 3,HeadHunter e9ae 3,Headphone ec4c 3,Headstone e76c 3,Health ebaf 3,HHNon ea14 3,Hide e651 3,HierarchyView e650 3,Hipster ec5c 3,Home e64e 3,Home2 e64c 3,Home3 e920 3,Home3BsLine eac6 3,HorizontalDirection ebcc 3,Html e6c5 3,HyperLink ebdc 3,Icq e64d 3,Iiko eaf3 3,Implementation ebad 3,IncomingCall ea60 3,IncomingCallNull ea8c 3,IncomingMail ea64 3,Info e64b 3,infoFill ec82 3,InGroup e99e 3,InputHistory e6a8 3,InSales eaf2 3,insertCellAfter e9b6 3,insertCellBefore e9b5 3,InsertCode ea88 3,insertRowNumber e9b8 3,InsertSpoiler ea47 3,insertTable e9b9 3,InsideBorders eaf5 3,Instagram ea56 3,InstagramLine eb3b 3,IntangibleAssets e74c 3,InternationalArrow ea5c 3,Interview e9a6 3,Inventory ec3b 3,Invoice e9f5 3,invoiceLinear ec52 3,invoiceLinearOff ec53 3,iOS e76a 3,IPmask e64a 3,Italic e6c6 3,Jira ebea 3,Kanban eb8d 3,Key e9c5 3,Keyboard ec8a 3,KeyboardClose ecb2 3,keyWord ec2f 3,Kitchen ebaa 3,Knowledge ebb2 3,KnowledgeBase eb81 3,KPI eb82 3,Kuper ec7b 3,labelJumping ec10 3,labelLeft ec0e 3,labelTop ec0f 3,Languages eba0 3,Last e97d 3,Layers ebf9 3,Layout ebba 3,Ldap ea11 3,LDAPnew ea50 3,Lead e6f5 3,LeftSidebar ebbe 3,Lenta eb45 3,LessButton e6d4 3,LetterA e678 3,LetterN e979 3,LetterNull eab8 3,LetterP eabb 3,LetterY eabc 3,LevelAverage ea73 3,LevelCritical ea75 3,LevelHigh ea74 3,LevelLow ea72 3,Library ebb1 3,LightIndustry eb02 3,Lightning ea0b 3,LightningOff ec9f 3,Line e999 3,lineGraph ec0d 3,Link e6a7 3,Linked e649 3,LinkedNull ec84 3,Listbox e6d8 3,ListboxNull ea3a 3,ListboxrRflection e9db 3,ListMarked e6c7 3,ListNumbered e6c8 3,ListView e648 3,ListViewNew ea28 3,LLink ebdf 3,Location eb31 3,Lock e647 3,LockIn ea1b 3,LockOK e95c 3,LogoFacebook e722 3,LogoGosUslugi ea0e 3,LogoLinkedIn e723 3,logoMax ec0c 3,LogoMoiKrug e724 3,LogoMoiMir e725 3,LogoOk e728 3,LogoTelegram eb3a 3,LogoVk e727 3,LogoX e726 3,LongList e961 3,Lotus ec69 3,Love ea83 3,LoveHalf ebd0 3,LoveNull ea82 3,Lunch eb87 3,MagicWand e998 3,Mail e646 3,MailIncoming e6e5 3,MailLetter eace 3,MailOutgoing e6e6 3,Man ec59 3,ManWithHat ec5a 3,ManyDocuments ea39 3,Map e645 3,MapMarker e928 3,MapMarkerBig ea95 3,MapMarkerNull ea52 3,MarkCLeftLight e9a9 3,MarkCollapseBold e9bf 3,MarkCRightLight e9ab 3,Markdown eca7 3,MarkExpandBold e9c1 3,MarkExpandBoldMin eb8a 3,Marking eaf6 3,MarkLeftBold e9c0 3,markList1 ebe2 3,markList2 ebe3 3,markList3 ebe4 3,markList4 ebe5 3,markList5 ebe6 3,markList6 ebe7 3,markList7 ebe8 3,markList8 ebe9 3,MarkRightBold e9c2 3,MarkRightBoldMin eb89 3,Master e643 3,MedicalCase e72d 3,MedicalDevice eb93 3,Medicines eb03 3,Meeting ec9d 3,Megaphone e69a 3,MegaphoneMan e699 3,MegaphoneNull e95a 3,MegaphoneOff e99b 3,Megaplan eb20 3,MenuAk ea98 3,Mercury ea34 3,MergeCells eb0d 3,MergeCells2 e9b2 3,Message2 e642 3,MessageWithArrow ec44 3,Microphone e706 3,Microphone1 eae1 3,MicrophoneFillOff ec8c 3,MicrophoneNull e9b1 3,MicrophoneOff e90c 3,MilkProducts eb04 3,Minus eb6e 3,Minzdrav ecad 3,MixPayment ea0d 3,MixPayment1 ea9f 3,MixPaymentButton ea9e 3,MLink ebde 3,Model ec5d 3,Money e641 3,MoneyNull ec91 3,MoneyOk e95b 3,MoneyPrice ea38 3,MoreButton e6d5 3,Morning ec66 3,Motion e96f 3,MotivationCup ec72 3,Move e63f 3,Move2 e63e 3,MoveCellAbove eb17 3,MoveCellBelow eb18 3,MoveCellLeft eb19 3,MoveCellRight eb1a 3,MoveTableCell eb16 3,MP4 eb1d 3,multiline ec12 3,Multiplication eaec 3,MVD eb32 3,Nail ec70 3,NewCategory e63d 3,newChat ec45 3,News eb33 3,NewSmile eb6f 3,NewTab e63c 3,NewTask ec3c 3,Next e6d9 3,NextStep ebf5 3,NFC ebf0 3,Night ec68 3,NodeCurtailed e6d3 3,NodeExpanded e6d2 3,NoDocument e991 3,Nomenclature ec93 3,NoMoney ea35 3,Noone ec5e 3,NoPlan eb63 3,NoteIncluded ea87 3,NoteOff ea86 3,Notes e91f 3,NotesDoc ea42 3,NotesFill e9ce 3,NotForPrint eb39 3,NotificationBig ea5a 3,NotUpdatable ea4f 3,NSPK ecac 3,Number eaaf 3,Numbering ec2d 3,ObscureArea eac8 3,OCR e803 3,Odometer ec50 3,Offline e9bc 3,OnAgreement ea25 3,OnOff ecb3 3,OpenedFolder e63a 3,Opening eb85 3,Or e9f0 3,osChrome eb46 3,osFirefox eb47 3,osJava eb48 3,osLinux eb4a 3,osMac eb4b 3,osWindows eb4c 3,OurCompany ec96 3,OutgoingCall ea61 3,OutgoingCallNull ea8d 3,OutgoingMail ea65 3,OutGroup e99d 3,OutHotel e765 3,Oval e960 3,Pacifier e63b 3,PacifierCross eb05 3,Pack e6f6 3,Pack2 e91c 3,Pack3 eb1e 3,Package ea96 3,PackageNull ec94 3,Packages ec55 3,PackagesOff eca4 3,PageBreaks e921 3,PageNumber ea49 3,pAlignCenter ea7a 3,pAlignLeft ea76 3,pAlignRight ea7b 3,pAlignWidth ebb7 3,paperBox ec54 3,PartiallyReady e72c 3,Paste e6fd 3,PasteAsText e71e 3,PasteBtr e9a1 3,PasteCodeBtr e9a2 3,PasteQuotesBtr e9a0 3,PasteStyle e768 3,PasteTextLetter e6e7 3,Patent ec3d 3,PatternsPoints e91a 3,Pause e639 3,Pause1 eae2 3,PauseCall ebb6 3,PauseOff ec8b 3,Pay eaa0 3,Payment e696 3,PaymentCard eaa2 3,PaymentCardButton eaa1 3,PaymentCash eaa4 3,PaymentCashButton eaa3 3,PaymentPart e695 3,PaymentPart2 ea2a 3,PaymentPartSend ea06 3,PaymentSalary eaa6 3,PaymentSalaryButton eaa5 3,pBringToFront ea7d 3,PDF e67c 3,Pedicure ec71 3,Pencil eac7 3,Percent eae7 3,Perfume eb06 3,Periodicity ebb3 3,PermittedBuyers e684 3,PermittedGoods e683 3,PermittedRegions e682 3,Pets ec6b 3,PF eb34 3,pGrid ea80 3,Phone e638 3,PhoneCAM e98f 3,PhoneCell e637 3,PhoneCellHorizontal ebf8 3,PhoneCompany ea29 3,PhoneContact e978 3,PhoneCrash e966 3,PhoneDial eacc 3,PhoneDown e914 3,PhoneFax e977 3,PhoneGetAutomatically e624 3,PhoneGetManually e615 3,PhoneHome e976 3,PhoneMes e975 3,PhoneMissed e965 3,PhoneNull e636 3,PhoneNumber e974 3,PhonePause e973 3,PhoneUnanswered e964 3,PhoneVariable e971 3,PhoneWork e635 3,PhoneWWW e990 3,Photo e6ed 3,PhotoOff ec89 3,PicAlignJustify ec09 3,PicAlignLeft ec05 3,PicAlignRight ec06 3,PicBtr e9a3 3,PicCenter e9ff 3,PicInTheText ea53 3,PicLeft e9fe 3,PicLeftT e9fd 3,PicOverTheText ea54 3,PicRight e9fc 3,Picture e6c9 3,Pin e630 3,Pin2 e930 3,PinCode e9c4 3,PinFillOff ec85 3,PinNull e97c 3,PinOff ea09 3,Pipe eb53 3,Pizza ec6e 3,placeholder ec11 3,Play ec80 3,PlayBack eac0 3,PlayForward eabf 3,PlaySound e99c 3,Plus ea48 3,Plus2 eb64 3,Polyline ec1e 3,Preferment e634 3,Presto e701 3,Preview eab3 3,Price e9d4 3,Print e633 3,PrintForm e9f8 3,Process eba2 3,Processing eb83 3,ProductsDownload ea20 3,Profile e632 3,Profile2 e91d 3,Promokod eb7d 3,Property e74d 3,PropertyNull ec95 3,pSendToBack ea7c 3,pTable ea77 3,pToPave ea78 3,pToStretch ea79 3,Publish2 e631 3,PublishedForMe ebb4 3,PUnanswered e972 3,Purchases ead9 3,pxLine1 ecbb 3,pxLine2 ecbc 3,pxLine4 ecbd 3,pxLine6 ecbe 3,pxLine8 ecbf 3,QR e915 3,QRScan ec92 3,Question eb3c 3,Question2 e68b 3,QuestionNew e9c9 3,Queue eb3d 3,Quote e6e8 3,QuoteWidget ebd9 3,Qwen ec1a 3,R e9ed 3,RebuildWithDebugging eb22 3,Rec e9da 3,RecalculationOfPrices ea10 3,Received e62e 3,Received2 e62d 3,Reconciliation ecae 3,Rectangle e94e 3,Redirect eae3 3,Redo e6a1 3,Redo2 e6ca 3,ReduceButton e702 3,Refresh e62c 3,RefusedAgency e72e 3,RefusedOperator e72f 3,RelatedDocumentsDown ea07 3,RelatedDocumentsUp ea08 3,Remark e9be 3,RemarkNull e9bd 3,RemoteConnection ead7 3,RemoveAdd e766 3,removeCell e9b7 3,Rename e698 3,RenameNull ec83 3,Reply ea2e 3,Report e62b 3,Reports eba9 3,RequestScreen eacf 3,Resend e62a 3,Resources e74e 3,Responsible e6f7 3,Responsible2 e767 3,Restore e629 3,RightAngle ec1f 3,RightSidebar ebbf 3,Ring eb78 3,Roaming e707 3,Robot eb74 3,RotateLeft ec2a 3,RotateRight ec29 3,RoundAngle ec20 3,RoundPlus eadd 3,Route ec8d 3,RPN eb35 3,Ruler ec6d 3,Russian eb86 3,Saby e98c 3,SabyBird e9e2 3,SabyCloud e9dd 3,SabyCloudInside eb97 3,SabyCloudOutside eb98 3,SabyCloudRefresh eb99 3,SabyDisk e901 3,Sabydoc ebf1 3,SabyEng e9e1 3,Sabyscheme ebf2 3,Safari ec73 3,Safe ec57 3,Salary e9e9 3,Salepoint eab2 3,Sandclock e68f 3,SAP e904 3,Save e628 3,SaveAs e627 3,SaveAs2 ebf4 3,Scale e94f 3,ScaleOriginal eacb 3,Scan e626 3,ScanerAddPhoto ec4b 3,Scanner ea00 3,ScanSave e625 3,Scissors e969 3,ScrollToTop eb75 3,Search e623 3,Search2 e662 3,Search3 eaa7 3,Seen e622 3,SelectArea ea1e 3,SelectGeotag eb65 3,SelfPin e621 3,SelfVacation e620 3,SelfVacationNull eca0 3,Sell eaa8 3,Send e61f 3,SendLetter eb50 3,Sent e61e 3,Sent2 e61d 3,Sent3 e908 3,SentBig eaac 3,SentNot ea63 3,SentOff ead6 3,separateHorizontal e9b4 3,separateVertical e9b3 3,ServerKey e61c 3,Service ea4e 3,ServiceArrow ea5e 3,ServiceDuble ea71 3,ServiceHorizontal ebee 3,Settings e61b 3,Settings2 eaa9 3,SettingsNew e9d9 3,SFR ecaf 3,Shadow e9a5 3,Share e61a 3,shareMobile ec31 3,Shield eb76 3,Ship e9ca 3,Shipment e9f6 3,ShipmentPartial e9f7 3,Shop ea5f 3,ShortList e962 3,Show e619 3,ShowBig ea19 3,ShowControl e968 3,showVideo ec62 3,showVideoOff ec63 3,Shteker ea58 3,Sick e618 3,SickAuto eb3e 3,Signature e68a 3,SignatureBird ea85 3,SignatureBirdNone ea84 3,SignatureGosKey eb9f 3,SignatureNone e74a 3,SignaturePhone eb26 3,SignaturePhoneNone eb27 3,SignChange eaea 3,Size eca8 3,SJNon ea15 3,Skeleton e76d 3,Skype e617 3,SLink ebdd 3,SmileBtr e9a7 3,SMS ec46 3,Snow e970 3,SortByAmount ea97 3,SortByDiv eb3f 3,SortByOrder eb40 3,Sorting e909 3,SortingEng e9df 3,SortingNumber ea66 3,SortingStandard eb66 3,SoundMax e90e 3,SoundMidi e910 3,SoundMini e911 3,SoundOff e912 3,SoundOff1 eb67 3,SoundOn eb68 3,Space ea33 3,SplitCellHorizontally eb13 3,SplitCellVertically eb10 3,Square ea12 3,Squarefilled ea13 3,SquareGeom eb36 3,StandardAlgorithm ebf6 3,STAT eb37 3,Statement ea7e 3,Statistics e91b 3,statusAffairs e940 3,statusCars e945 3,statusCatches e935 3,statusCaution e943 3,statusCoffee e936 3,statusConnected e94a 3,statusConsultant e942 3,statusDeparted e94b 3,statusDictates e93c 3,statusDisease e93b 3,statusDisturb e949 3,statusDraws e932 3,statusDrips e944 3,statusFarmer e933 3,statusGymnast e931 3,statusMeditation e941 3,statusPlan e93f 3,statusPresident e93a 3,statusPromenade e938 3,statusSleeps e93e 3,statusStretching ec61 3,statusSun e937 3,statusTable e93d 3,statusThinks e934 3,statusTime e939 3,Sticker eb43 3,Stop ec81 3,Stoplist ec9e 3,Stroked e6cb 3,Style ebbb 3,Subjects eba1 3,Subscribe e9d2 3,SubtractArea ec26 3,Subtraction eae5 3,Successful e616 3,Successful2 e92c 3,SuccessfulDocument ea45 3,Successfully ea46 3,SuccessfulNon eab1 3,Sum e614 3,Superjob e9ad 3,Support ebb0 3,Surveyor e613 3,Surveyors e612 3,SvMax ea40 3,SvMini ea41 3,SvNarrow ea3f 3,SvWide ea3e 3,SwipeMenu eab4 3,SystemAlgorithm ebf7 3,Table e6cc 3,TableAddLeft e953 3,TableAddRight e952 3,TableArrowLeft ec32 3,TableArrowRight ec33 3,TableCell eb0c 3,TableColumn eb0a 3,TableContourLeft ec39 3,TableContourRight ec3a 3,TableCreate e958 3,TableDelete e957 3,TableDeleteCell eb14 3,TableDeleteColumn e951 3,TableDeleteRow e954 3,TableFullLeft ec40 3,TableFullRight ec41 3,TableInsertAbove e956 3,TableInsertBelow e955 3,TableMoveAbove eb12 3,TableMoveBelow eb0f 3,TableMoveLeft eb11 3,TableMoveRight eb0e 3,TableRow eb0b 3,TableRowSettings eb15 3,TableScheme eb5a 3,TableSetting e950 3,Tablet ebbd 3,TabsWidget ebdb 3,Tag ea18 3,TakePhoto eb77 3,Target ebab 3,Telecommunications eb70 3,Telegram ea03 3,TelephoneNull ea8e 3,TemplateNews1 e985 3,TemplateNews2 e993 3,TemplateNews3 e992 3,TemplateNews4 e987 3,TemplateNews5 e986 3,TemplateNews6 e988 3,TemplateNews7 e98b 3,TemplateNews8 e98a 3,TemplateNews9 e989 3,Text eac9 3,TextColor e6cd 3,TextSettings e761 3,TFAdjustmentReport e729 3,TFAttach e74f 3,TFBackward ec7f 3,TFCloudKey e750 3,TFComputer e730 3,TFComputerCross eb54 3,TFComputerPlagin eb55 3,TFCurtailRTE e751 3,TFCurtailRTE2 e764 3,TFDelete e752 3,TFDesktop e731 3,TFDialogue e75c 3,TFDocStamp ea8f 3,TFDocument e732 3,TFDocumentINI eaf9 3,TFDocumentLnk eb23 3,TFDocumentMP4 e9cb 3,TFDocumentNon e9dc 3,TFDocumentODS e9cc 3,TFDocumentP e733 3,TFDocumentPDF e734 3,TFDocumentPY eafa 3,TFDocumentSQL eafb 3,TFDocumentUnknownType e735 3,TFDocumentVsdx e9d0 3,TFDocumentW e736 3,TFDocumentX e737 3,TFDocumentXML eab7 3,TFDocumentXML2 e738 3,TFDownload e739 3,TFEmployees e753 3,TFEmployees-Fill ebef 3,TFExpand e73a 3,TFExpandRTE e754 3,TFFavorite e73b 3,TFFileAudio e73c 3,TFFileVideo e73d 3,TFFolder e73e 3,TFFolder2 e73f 3,TFFolder2Opened eb41 3,TFFollow e740 3,TFForward e755 3,TFImage e72a 3,TFList e741 3,TFList2 e742 3,TFlist3 eac3 3,TFLocalDrive e743 3,TFMessage e756 3,TFMyDocuments e757 3,TFNetwork e744 3,TFNetworkDrive e745 3,TFNewTab e746 3,TFPreview e747 3,TFPreview2 e748 3,TFSettings e75d 3,TFTask e758 3,TFUSBDrive e759 3,TFUSBKey e75a 3,TFVideoMessage e75b 3,TFZip e749 3,TheBordersBottom ead1 3,TheBordersLeft ead4 3,TheBordersOnTop ead3 3,TheBordersRight ead2 3,TheNote e9d3 3,ThreeColumns eaed 3,ThresholdConditions e680 3,ThumbDown e611 3,ThumbDown2 e610 3,ThumbDownBig ea22 3,ThumbUp e60f 3,ThumbUp2 e60e 3,ThumbUpBig ea21 3,ThumbUpPlus ea0c 3,TileDownSide ebc4 3,TileHorizontalCenter ebc5 3,TileHorizontalStretch ebca 3,TileLeftSide ebc2 3,TileRightSide ebc1 3,TileSpaceAround ebc8 3,TileSpaceBetween ebc7 3,TileSpaceEvenly ebc9 3,TileUpSide ebc3 3,TileVerticalCenter ebc6 3,TileVerticalSpaceAround ebfd 3,TileVerticalSpaceBetween ebfc 3,TileVerticalSpaceEvenly ebfe 3,TileVerticalStretch ebcb 3,Time e68d 3,TimeFill ec47 3,TimeHistory e9c3 3,TimeHistoryMirror ea1a 3,TimeOff e963 3,TimeOK e9ba 3,TimeSkinny eb5b 3,Tires eb07 3,ToApprove ea24 3,ToArchive e697 3,Tobacco eb08 3,ToTheBegining ea0a 3,Trade e60c 3,Trade2 eb71 3,TransitionFrom e982 3,TransitionTo e983 3,Trash-bucket eb72 3,TreeClosed ea8b 3,TreeOpen ea8a 3,TreeView e60b 3,TrendDown e71c 3,TrendUp e71d 3,Tribunal ebae 3,Truck e6a5 3,Truck2 eb73 3,TruckHalf e690 3,TurnL e60a 3,TurnList e97a 3,TurnR e609 3,TurnstileIn e6f8 3,TurnstileOut e6f9 3,TwoColumns eaee 3,TwoForOne eb69 3,TypeApi ec0a 3,TypeArray ea6d 3,TypeBool ea6a 3,TypeDate ea68 3,TypeNum ea6c 3,TypeObject ea6e 3,TypeStr ea6b 3,TypeVoid ea69 3,UDS eb24 3,Underline e6ce 3,Undo e608 3,Undo2 e6cf 3,Unfavorite e607 3,UnFullScrin e95e 3,Unite e6fa 3,Unlink e6d0 3,Unloading ec30 3,UnloadNew ea31 3,Unlock e606 3,UnPublish e62f 3,UnSubscribe e9d1 3,Unsuccess e605 3,Up e997 3,UpDown ea62 3,Upload e604 3,UploadYourself ea6f 3,UsbKey e603 3,USBKey2 eab5 3,UseCase eb2a 3,Vacation e602 3,VacationNull e96a 3,ValidityPeriod e67f 3,Vape eb79 3,VerticalDirection ebcd 3,Viber ea02 3,VideoCall e693 3,VideoCall2 e929 3,VideoCallFillOff ec88 3,VideoCallIncoming e69f 3,VideoCallNull e6a0 3,VideoCallOff e913 3,VideoCallOutgoing e69e 3,VideoGroup e98d 3,VideoLink e924 3,VideoMeeting ec1b 3,VideoMessage e6fc 3,View e6a2 3,ViewBack e789 3,Vkrugu e762 3,VoiceMenu e984 3,Volume ec56 3,WaitingSignature ea37 3,Walker ec9b 3,Wallet e601 3,Warehouse ec90 3,WaterSign ead8 3,Way ea70 3,Web eb5c 3,Webasyst eaf1 3,WebCamera e6ee 3,WeekBackward e685 3,WeekDown e903 3,WeekForward e681 3,WeekUp e902 3,WeigherOff eadb 3,WeigherOn eada 3,Weight ec6c 3,WhatsUp ea01 3,Wheelchair eb09 3,Whiteboard eabd 3,Wi e6a6 3,WideArrow ec1d 3,Widget ebb9 3,WidgetShop ea91 3,WiFi e600 3,WifiOff ec4d 3,Woman eb9b 3,WomanWithHat ec5b 3,Work e9e8 3,Workers eaaa 3,WorkForAll ea1c 3,WorkInFocus e67e 3,WorkRead e6eb 3,WorkRussia eb6a 3,Writemessage eb5f 3,WWW e6d1 3,XLLink ebe0 3,XLLinkHeader ebe1 3,Yandex ea4b 3,YandexEda eb5d 3,YandexGPT ec18 3,Yes e75e 3,You e6fe 3,Youtube eaab 3,ZodiacSignAquarius e709 3,ZodiacSignAries e70a 3,ZodiacSignCancer e70b 3,ZodiacSignCapricorn e70c 3,ZodiacSignGemini e70d 3,ZodiacSignLeo e70e 3,ZodiacSignLibra e70f 3,ZodiacSignPisces e710 3,ZodiacSignSagittarius e711 3,ZodiacSignScorpio e712 3,ZodiacSignTaurus e713 3,ZodiacSignVirgo e714 3,ZoomIn e6e9 3,ZoomOut e6ea 3';
@@ -1937,7 +1970,7 @@ section > p.lead { margin: 0 0 18px; color: var(--muted); max-width: 65ch; }
 
   function refresh() {
     items.forEach(function (it) { it.v.textContent = it.pair ? val(it.pair[0]) + ' · ' + val(it.pair[1]) : val(it.n); });
-    nav('#frame-demo, .gal-preview iframe').forEach(function (f) {
+    nav('#frame-demo, #bw-demo, .gal-preview iframe').forEach(function (f) {
       try { var d = f.contentDocument && f.contentDocument.documentElement; if (d) { setAttr(d, 'data-ui-theme', root.getAttribute('data-ui-theme')); } } catch (e) {}
     });
   }
@@ -1965,6 +1998,18 @@ section > p.lead { margin: 0 0 18px; color: var(--muted); max-width: 65ch; }
   function applySize() { setAttr(root, 'data-ui-size', group === 'tokens' ? sizeSel.value : ''); refresh(); }
   sizeSel.addEventListener('change', applySize);
   document.getElementById('frame-demo').addEventListener('load', refresh);
+  document.getElementById('bw-demo').addEventListener('load', refresh);
+  (function () { // окно конструктора: iframe размером с экран, уменьшенный так, чтобы влезть по ширине и высоте
+    var room = document.querySelector('#builder-window .bw-room'), stage = room.querySelector('.bw-stage');
+    function fit() {
+      if (!room.clientWidth) return;
+      var w = window.innerWidth, h = window.innerHeight, k = Math.min(1, room.clientWidth / w, (h - 32) / h); // 32 — поле сверху и снизу
+      stage.style.setProperty('--bw-w', w + 'px'); stage.style.setProperty('--bw-h', h + 'px'); stage.style.setProperty('--bw-k', k);
+    }
+    if ('ResizeObserver' in window) new ResizeObserver(fit).observe(room);
+    window.addEventListener('resize', fit);
+    fit();
+  })();
   document.getElementById('q').addEventListener('input', filter);
 
   document.getElementById('btn-size').addEventListener('change', buildButtons);

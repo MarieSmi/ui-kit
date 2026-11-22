@@ -105,6 +105,7 @@ Figma: он обновит файлы в `tools/tokens/`, запустит `pyth
 | Левый сайдбар конструктора «Страницы»: список страниц, переименование, меню «⋮», окно настройки страницы; вписан, по ховеру, закреплён | [`components/left-sidebar`](components/left-sidebar/) | `rHabzni5OI5D4fxBLQdj2m` · `5:28393` (перенесён из прототипа, не сверено) | 1.20.0 |
 | Правый сайдбар конструктора: тулбар с пунктами, панели вкладок, шапка панели, строки полей и слоёв; вписан, по ховеру, закреплён | [`components/right-sidebar`](components/right-sidebar/) | `rHabzni5OI5D4fxBLQdj2m` · `5:28859` | 1.18.0 |
 | Магазин виджетов: виджеты small / medium / big, разделы с превью, расширенный вид с деревом категорий; нужен `scroll-shadow` | [`components/shop`](components/shop/) | `rHabzni5OI5D4fxBLQdj2m` · `1517:69549` | 1.18.0 |
+| Окно конструктора: шапка, левый сайдбар, холст, правый сайдбар — раскладка из компонентов кита | [`components/builder-window`](components/builder-window/) | нет макета (раскладка из EditorWindow saby-components, не сверено) | 1.21.0 |
 | Тень прокрутки: полоса 8px сверху и снизу прокручиваемого блока; общая для всех компонентов с прокруткой | [`components/scroll-shadow`](components/scroll-shadow/) | `nuC4KFMiS36uDWDUp9wKGl` · `15499:1120`, `15499:1122` | 1.20.0 |
 
 Связь компонентов Figma с классами кита — в [`figma-map.json`](figma-map.json): ключи component set и

@@ -47,6 +47,15 @@
   --btn-gap: var(--components-button-icon-offset_button);
   --btn-if: var(--icon-font-family-s_icon_font-family);
 }
+/* l (28) — из кода Saby (.controls-button_size-l в _Button.less), в наборе Figma «Базовые» этого размера нет */
+.btn--size-l {
+  --btn-h: var(--inline_height-inline_height_l);
+  --btn-px: var(--offset-offset_m); /* padding-horizontal_l_button — в Figma нет; в Saby это offset_m */
+  --btn-fs: var(--font-font-size-font-size_l);
+  --btn-is: var(--icon-icon_size-icon-size_s);
+  --btn-gap: var(--components-button-icon-offset_button);
+  --btn-if: var(--icon-font-family-s_icon_font-family);
+}
 .btn--size-xl { /* то же, что по умолчанию: класс нужен, чтобы размер был виден в разметке */ }
 .btn--size-5xl {
   --btn-h: var(--inline_height-inline_height_5xl);

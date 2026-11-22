@@ -15,8 +15,6 @@
  */
 
 .bhd {
-  --bhd-revision-color: #364874; /* дата последней редакции — нет токена */
-
   position: relative; box-sizing: border-box; flex: none;
   display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(min-content, 1fr); align-items: center;
   height: var(--inline_height-inline_height_4xl);
@@ -57,12 +55,12 @@
 /* Масштаб: кнопки btn--link */
 .bhd__zoom { display: flex; align-items: center; flex: none; gap: var(--offset-offset_xs); }
 
-/* Последняя редакция: миниатюра и дата; слева разделитель */
+/* Последняя редакция: миниатюра и дата-ссылка (btn--link secondary); слева разделитель */
 .bhd__revision {
   display: flex; align-items: center; flex: none; gap: var(--offset-offset_xs);
   padding-left: var(--offset-offset_m);
   border-left: 1px solid var(--extra-unaccented_separator_color); /* толщина — нет токена */
-  color: var(--bhd-revision-color); white-space: nowrap;
+  white-space: nowrap;
 }
 .bhd__revision-image {
   display: block; flex: none;

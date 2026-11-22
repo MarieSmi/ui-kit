@@ -21,7 +21,7 @@
     { id: 'reset', label: 'Сбросить', glyph: 'E629' },
     { id: 'preview', label: 'Предпросмотр', glyph: 'EAB9' },
   ];
-  const HANDLERS = { undo: 'onUndo', redo: 'onRedo', reset: 'onReset', preview: 'onPreview', edit: 'onEdit', save: 'onSave', close: 'onClose', 'zoom-reset': 'onZoomReset' };
+  const HANDLERS = { undo: 'onUndo', redo: 'onRedo', reset: 'onReset', preview: 'onPreview', edit: 'onEdit', save: 'onSave', close: 'onClose', 'zoom-reset': 'onZoomReset', revision: 'onRevision' };
 
   function esc(s) {
     return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
@@ -79,7 +79,7 @@
       if (o.revision && (!editing || o.revision.editing)) {
         const r = o.revision;
         html += '<div class="bhd__revision">' + (r.image ? '<img class="bhd__revision-image" src="' + esc(r.image) + '" alt="">' : '<span class="bhd__revision-image" aria-hidden="true"></span>') +
-          '<span>' + esc(r.date || '') + '</span></div>';
+          '<button type="button" class="btn btn--link btn--style-secondary btn--size-m bhd__revision-date" data-bhd-cmd="revision">' + esc(r.date || '') + '</button></div>';
       }
       if (editing) {
         html += '<button type="button" class="btn btn--same-outlined btn--style-success btn--size-m bhd__pill bhd__pill--save" data-bhd-cmd="save">Сохранить' + glyph('E75E', 'bhd__save-check') + '</button>';

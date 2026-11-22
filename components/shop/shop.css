@@ -88,8 +88,12 @@
 
 .shop__list {
   box-sizing: border-box; flex: 1 1 auto; min-width: 0; overflow: auto; scrollbar-width: none; /* полосы прокрутки в макете нет */
-  padding: var(--offset-none) var(--offset-offset_m) var(--offset-offset_2xs);
+  padding: var(--offset-none) var(--offset-offset_m);
 }
+/* Зазор под списком — у последнего блока, не у блока прокрутки: иначе нижняя тень прокрутки (sticky, bottom: 0)
+   прилипает выше края на этот зазор и под ней видны виджеты. Последний видимый блок — если прототип прячет группы */
+.shop__list > :last-child { margin-bottom: var(--offset-offset_2xs); }
+.shop__list > :nth-last-child(1 of :not([hidden])) { margin-bottom: var(--offset-offset_2xs); }
 /* Тень прокрутки у списка и дерева категорий — компонент кита scroll-shadow (shop.js ставит ему класс).
    Тень тянется на всю ширину списка, за его боковые отступы */
 .shop__list { --scroll-shadow-inset: var(--offset-offset_m); }

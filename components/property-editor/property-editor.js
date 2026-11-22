@@ -1,7 +1,9 @@
 /*!
  * property-editor — поведение окна редактора свойств. Логика взята из прототипа widget-settings-demo, вид — из макета:
  * чипсы и крестики показывают и убирают строки, название правится на месте, меню величин и Min/Max, меню типа линии,
- * раскрытие скруглений и границ, окно выбора цвета, окно тени, сброс. Без зависимостей, CSS компонента подключается отдельно.
+ * раскрытие скруглений и границ, окно выбора цвета, окно тени, сброс. CSS компонента подключается отдельно.
+ * С 1.21.0 размер, скругления, границы, тень и фон — редакторы PropertyGrid (components/pg-editors) в элементах с data-pe-editor;
+ * для них нужен pg-editors.js. Старая разметка (data-pe-dim, data-pe-split, data-pe-color, data-pe-shadow) работает без него.
  * https://github.com/MarieSmi/ui-kit/tree/main/components/property-editor
  *
  * Разметка: см. раздел «Поведение» в README. Состояние хранится в объекте, разметка всегда пересчитывается из него.
@@ -52,14 +54,23 @@
     const colorEls = qa('[data-pe-color]');
     const shadowEl = q('[data-pe-shadow]');
     const switches = qa('[data-pe-split]');
+    // Редакторы PropertyGrid (components/pg-editors): размер, скругления, границы, тень, фон, отступы
+    const editorEls = qa('[data-pe-editor]');
+    const editors = {};
+    const twins = {}; // редакторы с одним ключом (размер в окне и на подэкране) — показывают одно значение
+    // Провал: кнопка data-pe-open="имя" открывает подэкран .pe__screen[data-pe-screen="имя"], .pe__back в нём возвращает
+    const screens = qa('.pe__screen[data-pe-screen]');
+    const mainParts = Array.from(root.children).filter(function (n) { return n.matches('.pe__head, .pe__body'); });
+    let screen = null;
+    let opener = null;
 
     const rowOf = function (key) { return rows.find(function (r) { return r.dataset.peRow === key; }); };
     const defaultName = input ? (input.dataset.peDefault || input.value) : '';
     if (input && !input.placeholder) input.placeholder = defaultName;
-    if (hintText) hintText.textContent = defaultName;
+    if (hintText && input) hintText.textContent = defaultName;
 
     // ---------- Исходное состояние — из разметки ----------
-    const start = { name: input ? input.value : '', rows: {}, dims: {}, edges: {}, line: 'solid', split: {}, colors: {}, shadow: null };
+    const start = { name: input ? input.value : '', rows: {}, dims: {}, edges: {}, line: 'solid', split: {}, colors: {}, shadow: null, values: {} };
     rows.forEach(function (r) { start.rows[r.dataset.peRow] = !r.hidden; });
     dimEls.forEach(function (el) {
       const axis = el.dataset.peDim;
@@ -84,6 +95,49 @@
     }
 
     let model = clone(start);
+
+    // ---------- Редакторы PropertyGrid: data-pe-editor="size|radius|border|shadow|background|padding" ----------
+    // Ключ значения — data-pe-key, иначе data-pe-row строки, иначе вид редактора. Начальное значение —
+    // options.editors[ключ].value или JSON в data-pe-value. Крестик редактора в строке убирает строку и возвращает чипсу.
+    editorEls.forEach(function (el) {
+      const kind = el.dataset.peEditor;
+      if (!window.PGEditors || typeof window.PGEditors[kind] !== 'function') {
+        console.warn('property-editor: для data-pe-editor="' + kind + '" подключите components/pg-editors');
+        return;
+      }
+      const row = el.closest('[data-pe-row]');
+      const key = el.dataset.peKey || (row && row.dataset.peRow) || kind;
+      const cfg = Object.assign({}, (opts.editors || {})[key]);
+      if (cfg.value === undefined && el.dataset.peValue) {
+        try { cfg.value = JSON.parse(el.dataset.peValue); } catch (err) { console.warn('property-editor: неверный data-pe-value у «' + key + '»'); }
+      }
+      // подпись: .pe__label строки или .pge-label перед редактором в сетке PropertyGrid (.pge-form)
+      const prev = el.previousElementSibling;
+      const labelEl = row ? row.querySelector('.pe__label') : prev && prev.matches('.pge-label') ? prev : null;
+      if (!cfg.label && labelEl) cfg.label = labelEl.textContent.trim();
+      if (kind === 'size' && !cfg.actual && opts.actualSize) cfg.actual = opts.actualSize;
+      const userChange = cfg.onChange;
+      cfg.onChange = function (v) {
+        model.values[key] = v;
+        twins[key].forEach(function (t) { if (t !== ed) t.set(v); });
+        if (userChange) userChange(v);
+        changed();
+      };
+      if (row && !cfg.onClear) cfg.onClear = function () { hideRow(row); changed(); };
+      // второй редактор с тем же ключом берёт значение первого
+      if (editors[key] && cfg.value === undefined) cfg.value = editors[key].get();
+      const ed = window.PGEditors[kind](el, cfg);
+      (twins[key] = twins[key] || []).push(ed);
+      if (editors[key]) return;
+      editors[key] = ed;
+      start.values[key] = ed.get();
+      model.values[key] = ed.get();
+    });
+
+    function hideRow(row) {
+      model.rows[row.dataset.peRow] = false;
+      if (row.dataset.peAlso && rowOf(row.dataset.peAlso)) model.rows[row.dataset.peAlso] = false;
+    }
 
     function getState() {
       const state = clone(model);
@@ -155,11 +209,16 @@
       cards.forEach(function (card) {
         card.hidden = !Array.from(card.querySelectorAll('[data-pe-row]')).some(function (r) { return !r.hidden; });
       });
-      if (mark) {
+      if (mark && input) { // без поля имени метку ведёт разметка
         // метка появляется, когда правка закончена: пока поле имени в фокусе, её нет
-        mark.hidden = !input || !input.value || input.value === defaultName || document.activeElement === input;
+        mark.hidden = !input.value || input.value === defaultName || document.activeElement === input;
         if (mark.hidden) mark.classList.remove('is-open');
       }
+      // сброс на подэкране недоступен, пока нечего сбрасывать
+      const dirty = JSON.stringify(getState()) !== JSON.stringify(start);
+      screens.forEach(function (sc) {
+        Array.from(sc.querySelectorAll('.pe__reset')).forEach(function (b) { b.disabled = !dirty; });
+      });
       renderDims();
       if (lineBtn) lineBtn.classList.toggle('pe__line--dashed', model.line === 'dashed');
       switches.forEach(renderSplit);
@@ -298,16 +357,16 @@
         RADIALS.map(function (g) { return '<button type="button" class="pe__pal" disabled style="--pe-color: radial-gradient(' + g + ')" aria-label="Градиент"></button>'; }).join('');
       const html = '<div class="pe__pop pe__pop--color" role="dialog" aria-label="' + esc(title) + '">' +
         '<header class="pe__pop-bar"><span class="pe__pop-caption">' + esc(title) + '</span><span class="pe__pop-current"></span>' +
-        '<span class="pe__pop-cmds"><button type="button" class="pe__pop-tool pe__pop-eyedrop" disabled aria-label="Пипетка"></button>' +
-        '<button type="button" class="pe__pop-tool" data-do="reset" aria-label="Сбросить цвет">&#xe629;</button>' +
-        '<button type="button" class="pe__done pe__done--m" data-do="apply" aria-label="Применить">&#xe75e;</button>' +
-        '<button type="button" class="pe__pop-tool pe__pop-close" data-do="cancel" aria-label="Закрыть">&#xe66c;</button></span></header>' +
+        '<span class="pe__pop-cmds"><button type="button" class="btn btn--link btn--style-label btn--icon btn--size-m" disabled aria-label="Пипетка"><span class="btn__icon pe__eyedrop"></span></button>' +
+        '<button type="button" class="btn btn--link btn--style-label btn--icon" data-do="reset" aria-label="Сбросить цвет"><span class="btn__icon">&#xe629;</span></button>' +
+        '<button type="button" class="btn btn--filled btn--style-success btn--icon btn--size-m" data-do="apply" aria-label="Применить"><span class="btn__icon">&#xe75e;</span></button>' +
+        '<button type="button" class="close-button close-button--link-button pe__pop-close" data-do="cancel" aria-label="Закрыть"></button></span></header>' +
         '<div class="pe__pop-colors"><div class="pe__palette">' + palette +
-        '<button type="button" class="pe__pop-tool pe__pop-tool--s" data-do="native" aria-label="Другой цвет">&#xeb25;</button>' +
+        '<button type="button" class="btn btn--link btn--style-label btn--icon btn--size-m" data-do="native" aria-label="Другой цвет"><span class="btn__icon">&#xeb25;</span></button>' +
         '<input class="pe__pop-native" type="color" tabindex="-1" aria-hidden="true"></div>' +
         '<div class="pe__gradients"><span class="pe__gradients-label">Градиенты</span>' + grads +
-        '<button type="button" class="pe__pop-tool pe__pop-tool--s" disabled aria-label="Ещё градиенты">&#xeab4;</button></div>' +
-        '<div class="pe__pop-line"></div><div class="pe__pop-links"><button type="button" class="pe__pop-link" disabled>Текстура</button><button type="button" class="pe__pop-link" disabled>Картинка</button></div></div></div>';
+        '<button type="button" class="btn btn--link btn--style-label btn--icon btn--size-m" disabled aria-label="Ещё градиенты"><span class="btn__icon">&#xeab4;</span></button></div>' +
+        '<div class="pe__pop-line"></div><div class="pe__pop-links"><button type="button" class="btn btn--link btn--style-secondary btn--size-m pe__pop-link" disabled>Текстура</button><button type="button" class="btn btn--link btn--style-secondary btn--size-m pe__pop-link" disabled>Картинка</button></div></div></div>';
       const pop = openPop(html, anchor, -13, -13, {
         click: function (e) {
           const swatch = e.target.closest('[data-color]');
@@ -331,7 +390,7 @@
       });
       function paint() {
         pop.el.querySelector('.pe__pop-current').style.setProperty('--pe-color', draft);
-        pop.el.querySelector('[data-do="reset"]').classList.toggle('is-idle', draft === fallback);
+        pop.el.querySelector('[data-do="reset"]').disabled = draft === fallback; /* нечего сбрасывать — кнопка недоступна */
       }
       paint();
     }
@@ -344,8 +403,8 @@
       const pct = function (k) { const r = SHADOW_RANGES[k]; return ((s[k] - r[0]) / (r[1] - r[0])) * 100; };
       const html = '<div class="pe__pop pe__pop--shadow" role="dialog" aria-label="Тень">' +
         '<header class="pe__pop-head"><span class="pe__pop-title">Тень</span><span class="pe__pop-actions">' +
-        '<button type="button" class="pe__done pe__done--m" data-do="apply" aria-label="Применить">&#xe75e;</button>' +
-        '<button type="button" class="pe__close" data-do="cancel" aria-label="Закрыть">&#xe66c;</button></span></header>' +
+        '<button type="button" class="btn btn--filled btn--style-success btn--icon btn--size-m" data-do="apply" aria-label="Применить"><span class="btn__icon">&#xe75e;</span></button>' +
+        '<button type="button" class="close-button close-button--link-button pe__close" data-do="cancel" aria-label="Закрыть"></button></span></header>' +
         '<div class="pe__pop-body"><div class="pe__pop-card"><div class="pe__slider-row"><span class="pe__label pe__label--pop">Цвет</span>' +
         '<button type="button" class="pe__bubble" data-do="color" aria-label="Цвет тени"><span class="pe__swatch pe__swatch--alpha"></span><span class="pe__bubble-text"></span></button></div>' +
         SHADOW_ROWS.map(function (row) {
@@ -404,11 +463,31 @@
       paint();
     }
 
+    // ---------- Провал в подэкран ----------
+    function showScreen(name, from) {
+      const next = name ? screens.find(function (sc) { return sc.dataset.peScreen === name; }) : null;
+      if (name && !next) { console.warn('property-editor: нет подэкрана data-pe-screen="' + name + '"'); return; }
+      while (pops.length) closeTop();
+      screen = next;
+      mainParts.forEach(function (n) { n.hidden = !!screen; });
+      screens.forEach(function (sc) { sc.hidden = sc !== screen; });
+      if (screen) {
+        opener = from || null;
+        const back = screen.querySelector('.pe__back');
+        if (back) back.focus();
+      } else if (opener) {
+        opener.focus();
+        opener = null;
+      }
+      if (opts.onScreen) opts.onScreen(screen ? screen.dataset.peScreen : null);
+    }
+
     // ---------- События окна ----------
     function reset() {
       while (pops.length) closeTop();
       model = clone(start);
       if (input) input.value = start.name;
+      Object.keys(twins).forEach(function (k) { twins[k].forEach(function (ed) { ed.set(start.values[k]); }); });
       changed();
     }
 
@@ -421,15 +500,11 @@
       const clear = t.closest('[data-pe-clear]');
       if (clear) {
         const row = clear.closest('[data-pe-row]');
-        if (row) {
-          model.rows[row.dataset.peRow] = false;
-          if (row.dataset.peAlso && rowOf(row.dataset.peAlso)) model.rows[row.dataset.peAlso] = false;
-          changed();
-        }
+        if (row) { hideRow(row); changed(); }
         return;
       }
       // Метка открывает и закрывает подсказку, имя возвращает клик по тексту-ссылке в ней
-      if (mark && t.closest('.pe__hint-text')) { mark.classList.remove('is-open'); input.value = defaultName; changed(); return; }
+      if (mark && t.closest('.pe__hint-text')) { mark.classList.remove('is-open'); if (input) input.value = defaultName; changed(); return; }
       if (mark && t.closest('.pe__hint')) return;
       if (mark && t.closest('.pe__mark')) { mark.classList.toggle('is-open'); return; }
       const unit = t.closest('[data-pe-dim] .pe__dim-unit');
@@ -454,7 +529,9 @@
       if (shadowEl && t.closest('[data-pe-shadow]')) { openShadow(); return; }
       const btn = t.closest('button');
       if (!btn || btn.disabled) return;
-      if (btn.classList.contains('pe__reset')) reset();
+      if (btn.dataset.peOpen) showScreen(btn.dataset.peOpen, btn);
+      else if (btn.classList.contains('pe__back') && btn.closest('.pe__screen')) showScreen(null);
+      else if (btn.classList.contains('pe__reset')) reset();
       else if (btn.classList.contains('pe__done')) { if (opts.onDone) opts.onDone(getState()); }
       else if (btn.classList.contains('pe__close')) { if (opts.onClose) opts.onClose(getState()); }
     }
@@ -509,13 +586,18 @@
     root.addEventListener('keydown', onKey);
     document.addEventListener('click', onDocClick, true);
     document.addEventListener('keydown', onDocKey, true);
+    screens.forEach(function (sc) { sc.hidden = true; });
     render();
 
     return {
       getState: getState,
       reset: reset,
+      editors: editors,
+      open: function (name) { showScreen(name || null); },  // открыть подэкран по имени, без имени — вернуться в окно
+      screen: function () { return screen ? screen.dataset.peScreen : null; },
       destroy: function () {
         while (pops.length) closeTop();
+        Object.keys(twins).forEach(function (k) { twins[k].forEach(function (ed) { ed.destroy(); }); });
         root.removeEventListener('click', onClick);
         root.removeEventListener('input', onInput);
         root.removeEventListener('change', onChange);

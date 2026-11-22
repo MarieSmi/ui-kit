@@ -33,7 +33,7 @@
 | Размеры экрана, по центру | `.bhd__center` > `.tumbler.tumbler--size-m`, пункты-кнопки с `aria-checked` | ✓ | ✓ |
 | Отменить, повторить, сбросить, предпросмотр | `.bhd__history` > `.btn.btn--ghost.btn--style-secondary.btn--size-xl.btn--icon` | — | ✓ |
 | Масштаб | `.bhd__zoom` > `.btn.btn--link.btn--style-secondary.btn--size-m` (−, «100%», +) | ✓ | ✓ |
-| Последняя редакция | `.bhd__revision` > `.bhd__revision-image` + дата | ✓ | — |
+| Последняя редакция | `.bhd__revision` > `.bhd__revision-image` + дата `.btn.btn--link.btn--style-secondary.btn--size-m.bhd__revision-date` | ✓ | — |
 | «Изменить» | `.btn.btn--same-outlined.btn--style-secondary.btn--size-m.bhd__pill.bhd__pill--edit` | ✓ | — |
 | «Сохранить» с галочкой | `.btn.btn--same-outlined.btn--style-success.btn--size-m.bhd__pill.bhd__pill--save` > `.bhd__save-check` | — | ✓ |
 | Крестик | `.close-button.close-button--functional-button.close-button--size-l` | ✓ | ✓ |
@@ -89,7 +89,7 @@
 В режиме чтения вместо `.bhd__history` и «Сохранить» стоят последняя редакция и «Изменить»:
 
 ```html
-<div class="bhd__revision"><img class="bhd__revision-image" src="avatar.png" alt=""><span>15 окт</span></div>
+<div class="bhd__revision"><img class="bhd__revision-image" src="avatar.png" alt=""><button type="button" class="btn btn--link btn--style-secondary btn--size-m bhd__revision-date">15 окт</button></div>
 <button type="button" class="btn btn--same-outlined btn--style-secondary btn--size-m bhd__pill bhd__pill--edit">Изменить<span class="btn__icon" aria-hidden="true">&#xe660;</span></button>
 ```
 
@@ -119,6 +119,7 @@ const header = BuilderHeader.mount(document.querySelector('#header'), {
   onDevice(id) {},
   onZoom(value) {},
   onZoomReset() {},           // клик по «100%»; без обработчика масштаб сбрасывается к 100
+  onRevision() {},            // клик по дате последней редакции
 });
 ```
 

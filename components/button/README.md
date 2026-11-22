@@ -61,7 +61,9 @@
 
 **Стиль** — `.btn--style-<buttonStyle>`, значения в таблице выше.
 
-**Размер** — `inlineHeight`: `.btn--size-m` (24), `.btn--size-xl` (32, по умолчанию), `.btn--size-5xl` (48).
+**Размер** — `inlineHeight`: `.btn--size-m` (24), `.btn--size-l` (28), `.btn--size-xl` (32, по умолчанию), `.btn--size-5xl` (48).
+Размера `l` нет в наборе Figma «Базовые»: он перенесён из кода Saby (`.controls-button_size-l`) — высота 28, текст 15, иконка 16,
+отступ по бокам `offset_m` (переменной `padding-horizontal_l_button` в Figma нет).
 
 **Кнопка-иконка** — `iconButton=true`: `.btn--icon`, квадрат без отступов.
 
