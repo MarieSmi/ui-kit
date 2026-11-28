@@ -209,6 +209,7 @@ section > p.lead { margin: 0 0 18px; color: var(--muted); max-width: 65ch; }
 .comp p { margin: 0; max-width: 65ch; }
 .stage { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; aspect-ratio: 16 / 9; max-width: 100%; background: var(--bg); }
 .stage iframe { display: block; width: 100%; height: 100%; border: 0; }
+.menu-stage { aspect-ratio: auto; block-size: 640px; }
 /* Окно конструктора размером с экран зрителя, пропорционально уменьшенное, чтобы целиком влезть в видимую область.
    Размеры стенда и масштаб ставит JS: --bw-w × --bw-h — экран, --bw-k — масштаб. Ширина области — до правого края, за колонкой текста */
 .bw-stage { position: relative; aspect-ratio: auto; max-width: none; width: calc(var(--bw-w, 1440px) * var(--bw-k, .5)); height: calc(var(--bw-h, 860px) * var(--bw-k, .5)); }
@@ -344,7 +345,7 @@ section > p.lead { margin: 0 0 18px; color: var(--muted); max-width: 65ch; }
 <div class="lib">
   <aside class="lib-nav" id="lib-nav">
     <div class="lib-head">
-      <a class="lib-logo" href="#all"><span class="lib-logo-mark">UI</span><span>ui-kit<span class="lib-logo-sub ver">1.21.0</span></span></a>
+      <a class="lib-logo" href="#all"><span class="lib-logo-mark">UI</span><span>ui-kit<span class="lib-logo-sub ver">1.22.0</span></span></a>
       <button type="button" class="lib-menu-btn" id="lib-menu" aria-controls="lib-nav" aria-expanded="false">Меню</button>
     </div>
     <a class="lib-item lib-item-all" href="#all">Все компоненты</a>
@@ -386,6 +387,7 @@ section > p.lead { margin: 0 0 18px; color: var(--muted); max-width: 65ch; }
       <a class="lib-item" href="#back">Кнопка «Назад»</a>
       <a class="lib-item" href="#breadcrumbs">Хлебные крошки</a>
       <a class="lib-item" href="#combobox">Поле выбора</a>
+      <a class="lib-item" href="#menu">Меню</a>
       <a class="lib-item" href="#switch">Переключатель</a>
       <a class="lib-item" href="#tumbler">Тумблер</a>
       <a class="lib-item" href="#tabs">Вкладки</a>
@@ -526,6 +528,10 @@ section > p.lead { margin: 0 0 18px; color: var(--muted); max-width: 65ch; }
           </label>
         </div>
         <div id="combobox-body"></div>
+      </article>
+      <article class="comp" id="menu">
+        <div class="comp-head"><h3>Меню</h3><code>components/menu</code></div>
+        <div class="stage menu-stage"><iframe id="menu-demo" title="Варианты меню" src="../components/menu/example/index.html"></iframe></div>
       </article>
       <article class="comp" id="switch">
         <div class="comp-head"><h3>Переключатель</h3><code>components/switch</code>
@@ -1791,9 +1797,9 @@ section > p.lead { margin: 0 0 18px; color: var(--muted); max-width: 65ch; }
     cell.appendChild(tray); document.getElementById('te-states').appendChild(cell);
   });
 
-  var ROUTES = { all: 'all', icons: 'icons', components: 'components', button: 'components', checkbox: 'components', chips: 'components', 'close-button': 'components', 'arrow-button': 'components', back: 'components', breadcrumbs: 'components', combobox: 'components', 'switch': 'components', tumbler: 'components', tabs: 'components', accordion: 'components', 'scroll-shadow': 'components', input: 'components', toolbar: 'components', widget: 'components', 'builder-header': 'components', 'left-sidebar': 'components', 'right-sidebar': 'components', shop: 'components', 'property-editor': 'components', 'pg-editors': 'components', 'text-editor': 'components', 'master-list': 'components', 'demo-frame': 'components', 'builder-window': 'components',
+  var ROUTES = { all: 'all', icons: 'icons', components: 'components', button: 'components', checkbox: 'components', chips: 'components', 'close-button': 'components', 'arrow-button': 'components', back: 'components', breadcrumbs: 'components', combobox: 'components', menu: 'components', 'switch': 'components', tumbler: 'components', tabs: 'components', accordion: 'components', 'scroll-shadow': 'components', input: 'components', toolbar: 'components', widget: 'components', 'builder-header': 'components', 'left-sidebar': 'components', 'right-sidebar': 'components', shop: 'components', 'property-editor': 'components', 'pg-editors': 'components', 'text-editor': 'components', 'master-list': 'components', 'demo-frame': 'components', 'builder-window': 'components',
     tokens: 'tokens', colors: 'tokens', sizes: 'tokens', shadows: 'tokens' };
-  var COMPS = ['button', 'checkbox', 'chips', 'close-button', 'arrow-button', 'back', 'breadcrumbs', 'combobox', 'switch', 'tumbler', 'tabs', 'accordion', 'scroll-shadow', 'input', 'toolbar', 'widget', 'builder-header', 'left-sidebar', 'right-sidebar', 'shop', 'property-editor', 'pg-editors', 'text-editor', 'master-list', 'demo-frame', 'builder-window'], TOKEN_SECTIONS = ['colors', 'sizes', 'shadows'];
+  var COMPS = ['button', 'checkbox', 'chips', 'close-button', 'arrow-button', 'back', 'breadcrumbs', 'combobox', 'menu', 'switch', 'tumbler', 'tabs', 'accordion', 'scroll-shadow', 'input', 'toolbar', 'widget', 'builder-header', 'left-sidebar', 'right-sidebar', 'shop', 'property-editor', 'pg-editors', 'text-editor', 'master-list', 'demo-frame', 'builder-window'], TOKEN_SECTIONS = ['colors', 'sizes', 'shadows'];
   var group = null, comp = 'button', libNav = document.getElementById('lib-nav'), menuBtn = document.getElementById('lib-menu');
   function nav(sel) { return [].slice.call(document.querySelectorAll(sel)); }
   function setMenu(open) { libNav.classList.toggle('is-open', open); menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
@@ -1867,6 +1873,7 @@ section > p.lead { margin: 0 0 18px; color: var(--muted); max-width: 65ch; }
       { id: 'back', title: 'Кнопка «Назад»', sum: 'Возврат к предыдущему экрану и одновременно его название: стрелка или стрелка в круге.', nodes: '#back-body .btn-set:nth-child(1) tr:nth-child(2) td:nth-child(2) > .back, #back-body .btn-set:nth-child(2) tr:nth-child(2) td:nth-child(2) > .back', wrap: 'bk-col' },
       { id: 'breadcrumbs', title: 'Хлебные крошки', sum: 'Путь до текущей папки; с кнопкой «Назад» — шапка проводника. Длинный путь сворачивается в «…».', nodes: '#breadcrumbs-body .btn-set:nth-child(1) tr:nth-child(1) .breadcrumbs, #breadcrumbs-body .btn-set:nth-child(3) .bc-box:nth-child(1) > .breadcrumbs-path', wrap: 'bk-col' },
       { id: 'combobox', title: 'Поле выбора', sum: 'Выбор значения из списка со стрелкой — в оформлении поля ввода. Меню открывается под полем.', table: '#combobox-body table', cells: [[1, 1], [2, 1]] },
+      { id: 'menu', title: 'Меню', sum: 'С заголовком или подвалом. Вложенные пункты отображаются с отступом.', nodes: '#menu-demo', wrap: 'stage menu-stage' },
       { id: 'switch', title: 'Переключатель', sum: 'Включает и выключает настройку сразу: filled и outlined, размеры s, m и l, подпись слева или справа.', table: '#switch-body table', cells: [[2, 1], [1, 1]] },
       { id: 'tumbler', title: 'Тумблер', sum: 'Переключатель из 2–4 вариантов на общей подложке: подписи, иконки, счётчик, контрастная подложка.', table: '#tumbler-body table', cells: [[1, 1], [2, 1]] },
       { id: 'tabs', title: 'Вкладки', sum: 'Переключение разделов карточки или панели: маркер снизу, иконки и счётчики, главная вкладка.', nodes: '#tabs-body .btn-set:nth-child(3) .tabs', w: 480 },
@@ -1970,11 +1977,31 @@ section > p.lead { margin: 0 0 18px; color: var(--muted); max-width: 65ch; }
 
   function refresh() {
     items.forEach(function (it) { it.v.textContent = it.pair ? val(it.pair[0]) + ' · ' + val(it.pair[1]) : val(it.n); });
-    nav('#frame-demo, #bw-demo, .gal-preview iframe').forEach(function (f) {
+    nav('#frame-demo, #bw-demo, #menu-demo, .gal-preview iframe').forEach(function (f) {
       try { var d = f.contentDocument && f.contentDocument.documentElement; if (d) { setAttr(d, 'data-ui-theme', root.getAttribute('data-ui-theme')); } } catch (e) {}
     });
   }
   function setAttr(node, a, v) { if (v) node.setAttribute(a, v); else node.removeAttribute(a); }
+
+  var menuDemo = document.getElementById('menu-demo');
+  var menuResize;
+  function fitMenuDemo() {
+    if (menuResize) menuResize.disconnect();
+    var doc = menuDemo.contentDocument;
+    if (!doc || !doc.getElementById('item-showcase')) return;
+    doc.documentElement.style.overflowY = 'hidden';
+    menuResize = new ResizeObserver(function () {
+      var body = doc.body;
+      var height = body.getBoundingClientRect().bottom + parseFloat(getComputedStyle(body).marginBlockEnd);
+      if (height > 0) {
+        menuDemo.style.blockSize = Math.ceil(height) + 'px';
+        menuDemo.parentElement.style.blockSize = 'auto';
+      }
+    });
+    menuResize.observe(doc.body);
+  }
+  menuDemo.addEventListener('load', fitMenuDemo);
+  fitMenuDemo();
 
   function filter() {
     var q = document.getElementById('q').value.trim().toLowerCase();

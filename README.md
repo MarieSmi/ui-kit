@@ -1,5 +1,18 @@
 # ui-kit
 
+## Локальный запуск
+
+Нужен Node.js. Установка пакетов и сборка не требуются.
+
+Из корня проекта выполните команду ниже или выберите действие «Запустить демо» в Codex.
+
+```sh
+node scripts/serve.js 5177 /catalog/
+```
+
+Откройте [локальное демо](http://127.0.0.1:5177/catalog/).
+
+
 **Демо (каталог кита):** https://mariesmi.github.io/ui-kit/catalog/
 
 Компоненты и токены для интерактивных HTML-прототипов по макетам Figma.
@@ -9,7 +22,7 @@
 - **Шрифты** — `fonts/`: Inter и иконочные шрифты из макетов, подключаются через `fonts/fonts.css`.
 - **Каталог** — `catalog/index.html`: плитка всех компонентов, страница на каждый компонент, цвета, размеры,
   тени и иконки; навигация слева, переключение темы и размера.
-  Открывается через локальный сервер (`npx serve` в корне кита). Версия для артефакта Claude, где
+  Открывается через локальный сервер. Версия для артефакта Claude, где
   всё вшито в один файл, собирается командой `python3 tools/catalog/build-artifact.py <файл>`.
 
 Зависимостей нет, собирать ничего не нужно.
@@ -19,13 +32,13 @@
 Файлы раздаёт jsDelivr прямо из GitHub по тегу:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/tokens.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/components/<имя>/<имя>.css">
-<script src="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/components/<имя>/<имя>.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.22.0/tokens.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.22.0/components/<имя>/<имя>.css">
+<script src="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.22.0/components/<имя>/<имя>.js"></script>
 ```
 
 - `tokens.css` подключается **первым**: компоненты берут значения из его переменных.
-- Версия в адресе (`@1.21.0`) — git-тег. Подключённый прототип не меняется сам, новую версию нужно указать явно.
+- Версия в адресе (`@1.22.0`) — git-тег. Подключённый прототип не меняется сам, новую версию нужно указать явно.
 - Во всех адресах одного прототипа должна стоять одна и та же версия.
 - В артефактах Claude адреса `cdn.jsdelivr.net/gh/` не работают: там код кита вшивается в файл.
 
@@ -35,7 +48,7 @@
 прототип подключает сам, отдельным файлом:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.21.0/fonts/fonts.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/MarieSmi/ui-kit@1.22.0/fonts/fonts.css">
 ```
 
 | Шрифт | Файлы | Где используется |
@@ -97,6 +110,7 @@ Figma: он обновит файлы в `tools/tokens/`, запустит `pyth
 | Кнопка «Назад»: стрелка или стрелка в круге, заголовок экрана | [`components/back`](components/back/) | `nuC4KFMiS36uDWDUp9wKGl` · `other / backButtonArrow` (из кода Saby, не сверено) | 1.17.0 |
 | Хлебные крошки: путь до папки, шапка проводника с кнопкой «Назад», сворачивание в «…» | [`components/breadcrumbs`](components/breadcrumbs/) | `nuC4KFMiS36uDWDUp9wKGl` (из кода Saby, не сверено) | 1.17.0 |
 | Поле выбора: значение из списка со стрелкой в оформлении поля ввода, меню под полем | [`components/combobox`](components/combobox/) | `nuC4KFMiS36uDWDUp9wKGl` (из кода Saby, не сверено) | 1.17.0 |
+| Меню с заголовком или подвалом | [`components/menu`](components/menu/) | [Figma](https://www.figma.com/design/VN4mmF4SyNlVItzbIz5H2u?node-id=90267-61739) | 1.22.0 |
 | Переключатель: filled / outlined, размеры s / m / l, подпись слева или справа, только чтение | [`components/switch`](components/switch/) | `nuC4KFMiS36uDWDUp9wKGl` · `switch` `1450:6298` (из кода Saby, не сверено) | 1.17.0 |
 | Тумблер: 2–4 варианта на общей подложке, подписи, иконки, счётчик, контрастная подложка, размеры xs … 5xl, вертикальный | [`components/tumbler`](components/tumbler/) | `nuC4KFMiS36uDWDUp9wKGl` · `tumblerHorizontal` (из кода Saby, не сверено) | 1.17.0 |
 | Вкладки: стили primary / secondary / unaccented, иконки и счётчики, главная вкладка, выравнивание, линия снизу | [`components/tabs`](components/tabs/) | `nuC4KFMiS36uDWDUp9wKGl` · `tabs/horizontal` (из кода Saby, не сверено) | 1.17.0 |

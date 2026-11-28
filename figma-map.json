@@ -2,6 +2,20 @@
   "about": "Связь компонентов Figma с компонентами ui-kit. Инстанс в макете находится по ключу component set (mainComponent.parent.key) и переводится в классы по properties. Figma только читается: в библиотеке ничего не меняем.",
   "version": 1,
   "components": {
+    "menu": {
+      "kit": "components/menu",
+      "since": "1.22.0",
+      "figma": { "fileKey": "VN4mmF4SyNlVItzbIz5H2u", "file": "✔️ Меню" },
+      "element": "<div class=\"ui-menu\" popover><ul class=\"ui-menu__list\">…</ul></div>",
+      "base": "ui-menu",
+      "sets": [
+        { "name": "_menu/popup", "node": "90267:61739", "key": "86aaefa28711eba9ade4efd0cf18ab21edfbf7b3" },
+        { "name": "_menu/Bricks/itemMenu/default", "node": "90267:61223", "key": "0182ae9dec69ac14c9d451212010672db11fcf44", "class": "ui-menu__item", "note": "В текущем меню используется обычный текстовый пункт" }
+      ],
+      "properties": {
+        "view menu": { "заголовок": "ui-menu--header, .ui-menu__header и внутренний крестик", "подвал": ".ui-menu__footer и внешний крестик" }
+      }
+    },
     "button": {
       "kit": "components/button",
       "since": "1.1.0",
