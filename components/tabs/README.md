@@ -74,8 +74,7 @@ Saby Components, с макетом не сверялись; ключ component s
 | Класс | Saby | Текст выбранной | Маркер |
 |---|---|---|---|
 | без класса | `primary` | акцентный, жирный | акцентный |
-| `.tabs--style-secondary` | `secondary` | вторичный, жирный | цвета ссылки |
-| `.tabs--style-unaccented` | `unaccented` | обычный, не жирный | тёмный |
+| `.tabs--style-default` | `default` | обычный, не жирный | тёмный |
 
 **Остальное:**
 

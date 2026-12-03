@@ -335,7 +335,7 @@
         { "name": "tabs/horizontal", "key": null }
       ],
       "properties": {
-        "selectedStyle": { "primary": null, "secondary": "tabs--style-secondary", "unaccented": "tabs--style-unaccented" },
+        "selectedStyle": { "primary": null, "default": "tabs--style-default" },
         "inlineHeight": { "s": null, "l": null, "4xl": "tabs--size-4xl" },
         "borderVisible": { "true": null, "false": "tabs--no-border" },
         "horizontalPadding": { "xs": null, "null": "tabs--padding-null" },

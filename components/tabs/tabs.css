@@ -3,7 +3,7 @@
  * Перенесены из кода Saby: Controls/tabs:Buttons (Buttons.tsx, TextCounterTabTemplate.tsx, _Buttons.less, _Online.less,
  * Application/_styles/_marker.less). Figma: component set «tabs/horizontal» библиотеки «⚙️ Default components»
  * (nuC4KFMiS36uDWDUp9wKGl). Свойства и состояния взяты из кода и живого примера, с макетом не сверялись.
- * selectedStyle → без класса (primary) / .tabs--style-secondary / .tabs--style-unaccented;
+ * selectedStyle → без класса (primary) / .tabs--style-default;
  * inlineHeight → без класса (s, l) / .tabs--size-4xl; borderVisible=false → .tabs--no-border;
  * horizontalPadding=null → .tabs--padding-null; isMainTab → .tabs__item--main; align — место вкладки относительно
  * .tabs__space; выбранная вкладка → .is-selected, aria-selected="true" или :checked у .tabs__input;
@@ -110,10 +110,7 @@
 .tabs--padding-null > .tabs__item:last-child { margin-right: 0; }
 
 /* ---------- Стиль выбранной вкладки (selectedStyle) ---------- */
-.tabs--style-secondary {
-  --tabs-sel-fg: var(--text-secondary_text-color);
-  --tabs-sel-mk: var(--text-link_text-color);
-}
+.tabs--style-default,
 .tabs--style-unaccented {
   --tabs-sel-fg: var(--text-text-color);
   --tabs-sel-fw: var(--font-font-weight-regular);
