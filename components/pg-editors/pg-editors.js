@@ -382,8 +382,8 @@
         const label = ed.options.label || 'Границы';
         return swatch(v.color, v.opacity, label) +
           '<button type="button" class="pge__line-btn" data-do="line" aria-haspopup="menu" aria-label="Тип линии"><span class="pge__line' + (v.style === 'dashed' ? ' pge__line--dashed' : '') + '"></span></button>' +
-          '<span class="pge__group">' + (v.split ? sideBox(v, 'Граница') : numField('all', v.top, 'Толщина границы', '', true)) + clearBtn(ed, label) + '</span>' +
-          '<span class="pge__end">' + switchBtn(v.split, G.sides, label + ' по сторонам') + '</span>';
+          '<span class="pge__group">' + (v.split ? sideBox(v, 'Граница') : numField('all', v.top, 'Толщина границы', '', true)) + '</span>' +
+          '<span class="pge__end">' + switchBtn(v.split, G.sides, label + ' по сторонам') + clearBtn(ed, label) + '</span>';
       },
       commit: function (v, f, n) { setSides(v, SIDES, f, n); },
       actions: {
