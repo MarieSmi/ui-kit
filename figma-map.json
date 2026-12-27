@@ -9,8 +9,31 @@
       "element": "<div class=\"ui-menu\" popover><ul class=\"ui-menu__list\">…</ul></div>",
       "base": "ui-menu",
       "sets": [
+        {"name":"_menu/Bricks/header","node":"90267:61180","key":"41675aa3eab7af4a4255c8072d1ccd2c293b921f","class":"ui-menu__header","properties":{"view":{"text":"ui-menu__header","search":"ui-menu__search"}},"note":"В режиме search используйте .rsb__search > .rsb__search-input, ключ 1d2ecaf10a3947fbd516101c5d33a55d34a58e8c (contrast, m)"},
+        {"name":"_menu/Bricks/grouping","node":"90267:61197","key":"1508cf04dcbc08b31ef055ff0560dc1c92dcd679","class":"ui-menu__group","properties":{"captionPosition":{"Left":"ui-menu__group--left","Right":"ui-menu__group--right","Center":"ui-menu__group--center","LeftWithIcons":"ui-menu__group--icons"}}},
+        {"name":"_menu/Bricks/iconHierarchy","node":"90267:61612","key":"87d6b0541ca1b8cf8cf137eb815a406b49fe8701","class":"ui-menu__trailing"},
+        {"name":"_menu/Bricks/pinIcon","node":"90267:61621","key":"dfa320193c1e2270a449be68cf93d926468683db","class":"ui-menu__hover-command"},
+        {"name":"_menu/Bricks/recording options","node":"90267:61643","key":"cd10134911e60eb40b079b4c83f7b7760bf1276e","class":"ui-menu__hover-command"},
+        {"name":"_menu/Bricks/extraComm","node":"90267:61649","key":"2030a3a3ad0399d03d72c17f9fe32625597638b9","class":"ui-menu__trailing"},
+        {"name":"more/bigSeparator","key":"71ea1ad5f2cc229f39ff998a018c4ff990226a48","class":"ui-menu__separator","note":"В подвале меню: arrow L или ellipsis M, unaccented, состояние задаёт aria-expanded"},
+        {"name":"_menu/Bricks/footer","node":"90267:61666","key":"a0f2bb901260f8cc27d10e109db80ff554606295","class":"ui-menu__footer","properties":{"view":{"arrowSeparator":"ui-menu__more","ellipsisSeparator":"ui-menu__more ui-menu__more--dots","link":"ui-menu__footer"}}},
+        {"name":"_menu/item","node":"90267:61673","key":"aad4607704040141476657aa1f2bc38494a23d87","class":"ui-menu__list"},
+        {"name":"_menu/Bricks/icons","node":"90267:61779","key":"8d966227d0a5a0dedf1c76abfc3ecfd04d2d15b1","class":"ui-menu__choice-icon"},
+        {"name":"_menu/checkbox","node":"90267:61836","key":"27f79ef548b1c4b62a16834b6bb92a9bca0449b2","class":"ui-menu__choice"},
+        {"name":"_menu/single","node":"90267:61874","key":"0c6e9b8832f434d5730e2103edf0966fa118a95a","class":"ui-menu__radio"},
+        {"name":"_menu/singleIcons","node":"90267:61904","key":"20b2a7d2ad1b4eba5dd0479003fd6e4d6c67df43","class":"ui-menu__choice--icon"},
+        {"name":"_menu/union","node":"90267:61933","key":"35dc1d35603fb11f8e5fcca98e8ba68c7a7da8ec","class":"ui-menu__group"},
+        {"name":"_menu/general","node":"90267:62010","key":"ff7841801208c239222a9c504d1e0f306d5182e9","class":"ui-menu__list"},
+        {"name":"_menu/tree/submenu","node":"90267:62056","key":"45dd96850165010bbbb4fd7a919c4383fc694aac","class":"ui-menu__branch"},
+        {"name":"_menu/tree/checkbox1","node":"90267:62294","key":"6cf5b3ca4fe4556674fcbf529bea8eb155497a81","class":"ui-menu__tree-row"},
+        {"name":"_menu/spread/submenu","node":"90267:62445","key":"de780aff25ce909267e360abc5fa5f0bb737bad9","class":"ui-menu__list"},
+        {"name":"_menu/suggest/search","node":"90267:62666","key":"852b6992d43c1fff5b6e3c88a2eaf11116ba9143","class":"ui-menu__search"},
+        {"name":"_menu/group","node":"90267:62749","key":"8280bfa46634828a897924a07597ec689c93584d","class":"ui-menu__group"},
+        {"name":"_menu/group/components","node":"90267:62766","key":"b08d4cc7b27e02eb9878644b7256438cb02d6c44","class":"ui-menu__group"},
+        { "name": "_menu/Bricks/itemMenu/secondary", "node": "90267:61598", "key": "696e321be4aa522269d42ce27088a230253bd181", "class": "ui-menu__item", "properties": { "style": {"secondary":"ui-menu__item--secondary","primary":"ui-menu__item--primary","success":"ui-menu__item--success","danger":"ui-menu__item--danger","warning":"ui-menu__item--warning","info":"ui-menu__item--info"}, "viewItem": { "button": "ui-menu__item--buttons" }, "⛔hover": { "true": "is-hover" } } },
         { "name": "_menu/popup", "node": "90267:61739", "key": "86aaefa28711eba9ade4efd0cf18ab21edfbf7b3" },
-        { "name": "_menu/Bricks/itemMenu/default", "node": "90267:61223", "key": "0182ae9dec69ac14c9d451212010672db11fcf44", "class": "ui-menu__item", "note": "В текущем меню используется обычный текстовый пункт" }
+        { "name": "_menu/Bricks/textMenu", "node": "90267:61792", "key": "785240f86fa8372063578d2d07d1eb40df44c443", "class": "ui-menu__copy", "note": "commentVisible=true: .ui-menu__item--comment и .ui-menu__comment внутри .ui-menu__copy" },
+        { "name": "_menu/Bricks/itemMenu/default", "node": "90267:61223", "key": "0182ae9dec69ac14c9d451212010672db11fcf44", "class": "ui-menu__item", "properties": {"viewItem":{"default":"ui-menu__item","checkbox":"checkbox checkbox--outlined ui-menu__choice","radio":"ui-menu__choice","actions":"[data-menu-commands] .ui-menu__hover-command","pin":"[data-menu-pin]","extra command":"ui-menu__trailing","extra command2":"ui-menu__trailing"},"iconHierarchy":{"true":"ui-menu__trailing"}} }
       ],
       "properties": {
         "view menu": { "заголовок": "ui-menu--header, .ui-menu__header и внутренний крестик", "подвал": ".ui-menu__footer и внешний крестик" }
@@ -88,6 +111,111 @@
       "content": {
         "caption#6921:0": { "kit": "текст в .checkbox__caption" },
         "captionVisible#6921:7": { "true": "есть .checkbox__caption", "false": "без .checkbox__caption" }
+      }
+    },
+    "main-action-button": {
+      "kit": "components/main-action-button",
+      "since": "1.23.0",
+      "figma": {
+        "fileKey": "nuC4KFMiS36uDWDUp9wKGl",
+        "file": "⚙️ Default components",
+        "verified": true
+      },
+      "sets": [
+        {
+          "name": "plus/text",
+          "node": "33495:13868",
+          "key": "18ae3f51401e9e8b0d86ec8c0c4932c79b1145b5"
+        },
+        {
+          "name": "_button_plus/doubleButton",
+          "node": "33495:12618",
+          "key": "062f7a7248f4960e23282a2be8f727ea48c2c439",
+          "class": "main-action-button--main"
+        }
+      ],
+      "base": "btn btn--size-m btn--same-outlined btn--style-brand main-action-button",
+      "element": "<button type=\"button\" class=\"btn btn--size-m btn--same-outlined btn--style-brand main-action-button …\"><span class=\"btn__icon\" aria-hidden=\"true\"></span>Объект</button>",
+      "properties": {
+        "import": {
+          "main": "main-action-button--main",
+          "extra": "main-action-button--extra"
+        },
+        "readonly": {
+          "true": "is-readonly"
+        },
+        "⛔ hover": {
+          "true": "is-hover"
+        },
+        "⛔ active": {
+          "true": "is-active"
+        }
+      }
+    },
+    "main-action-button-icon": {
+      "kit": "components/main-action-button-icon",
+      "since": "1.23.0",
+      "figma": {
+        "fileKey": "nuC4KFMiS36uDWDUp9wKGl",
+        "file": "⚙️ Default components",
+        "verified": true
+      },
+      "sets": [
+        {
+          "name": "plus/ellipse",
+          "node": "4008:17821",
+          "key": "57968dea5151c31a7fd189fd8d6a263673955962"
+        },
+        {
+          "name": "_button_plus/brand",
+          "node": "33773:12248",
+          "key": "2e479f77983e9cd632f72c659ad3e916e4b8a46f",
+          "class": "main-action-button-icon--brand"
+        },
+        {
+          "name": "_button_plus/ellipse",
+          "node": "33215:12905",
+          "key": "21da4fadb8fa1fa88c807e5f5541ccb59702e572",
+          "class": "main-action-button-icon--default"
+        },
+        {
+          "name": "_button_plus/pale",
+          "node": "49082:53646",
+          "key": "c7dfb7d9e0b0d057fbaa008861613fe15113020e",
+          "class": "main-action-button-icon--pale"
+        }
+      ],
+      "base": "btn btn--icon main-action-button-icon",
+      "element": "<button type=\"button\" class=\"btn btn--icon main-action-button-icon …\" aria-label=\"Добавить\"><span class=\"btn__icon\" aria-hidden=\"true\"></span></button>",
+      "properties": {
+        "style": {
+          "brand (main)": "main-action-button-icon--brand",
+          "default (extra)": "main-action-button-icon--default",
+          "pale (content)": "main-action-button-icon--pale"
+        },
+        "readonly": {
+          "true": "is-readonly"
+        },
+        "⛔ hover": {
+          "true": "is-hover"
+        },
+        "⛔ active": {
+          "true": "is-active"
+        }
+      }
+    },
+    "done-button": {
+      "kit": "components/done-button",
+      "since": "1.23.0",
+      "figma": { "fileKey": "nuC4KFMiS36uDWDUp9wKGl", "file": "⚙️ Default components", "verified": true },
+      "sets": [
+        { "name": "done/doneButton", "node": "4008:17755", "key": "d73da34dee776a1db45da7239aa47c7e28776c82" }
+      ],
+      "base": "btn btn--icon done-button",
+      "element": "<button type=\"button\" class=\"btn btn--icon done-button …\" aria-label=\"Сохранить\"><span class=\"btn__icon\" aria-hidden=\"true\"></span></button>",
+      "properties": {
+        "style": { "success": "btn--filled btn--style-success", "unaccented": "btn--outlined btn--style-success", "pale": "btn--filled btn--style-pale" },
+        "size": { "m (24)": "btn--size-m", "l (28)": "btn--size-l", "xl (32)": "btn--size-xl", "5xl (48)": "btn--size-5xl" }
       }
     },
     "close-button": {

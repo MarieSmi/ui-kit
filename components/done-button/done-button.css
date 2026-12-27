@@ -1,0 +1,13 @@
+/*!
+ * done-button — кнопка сохранения, done/doneButton
+ * https://www.figma.com/design/nuC4KFMiS36uDWDUp9wKGl/?node-id=4008-17755
+ * Подключать после components/button/button.css.
+ */
+.done-button > .btn__icon::before {
+  content: "\e75e";
+}
+
+.done-button.btn--outlined,
+.done-button.btn--filled.btn--style-pale {
+  --btn-ic-r: var(--icon-success_icon-color);
+}

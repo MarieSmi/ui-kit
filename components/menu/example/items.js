@@ -41,9 +41,6 @@ const variants = [
 ];
 
 const groupNames = {
-  default: 'Обычные пункты',
-  checkbox: 'Чекбоксы',
-  radio: 'Радиокнопки',
   'extra command': 'Дополнительные команды',
   'extra command2': 'Дополнительные команды',
   actions: 'Команды при наведении',
@@ -56,7 +53,7 @@ function icon(glyph) {
 }
 
 function command(glyph, name, style = 'secondary') {
-  return '<button type="button" class="btn btn--link btn--style-' + style + ' btn--size-m btn--icon item-command" aria-label="' + name + '">' +
+  return '<button type="button" class="btn btn--link btn--style-' + style + ' btn--size-m btn--icon ui-menu__icon-command" aria-label="' + name + '">' +
     '<span class="btn__icon" aria-hidden="true">' + glyph + '</span></button>';
 }
 
@@ -76,11 +73,11 @@ function preview(type, selected, position, hierarchy, state, hover) {
   const main = input + (choice && position !== 'left' ? marker : '') + (position === 'left' ? glyph : '') + label +
     (position === 'right' ? glyph : '') + (choice && position === 'left' ? marker : '');
   const attrs = ' class="' + classes.join(' ') + '" data-figma-node="' + node + '"';
-  const arrow = hierarchy ? '<span class="item-trailing">' + icon('\ue9ab') + '</span>' : '';
+  const arrow = hierarchy ? '<span class="ui-menu__trailing">' + icon('\ue9ab') + '</span>' : '';
   if (choice) return '<td><label' + attrs + '>' + main + arrow + '</label></td>';
   if (type === 'pin') {
-    return '<td><button type="button"' + attrs + ' data-item-pin aria-label="Закрепить поручение" aria-pressed="' + selected + '">' + main +
-      '<span class="item-trailing item-hover-command">' + icon('\uea09') + icon('\ue97c') + '</span></button></td>';
+    return '<td><button type="button"' + attrs + ' data-menu-pin aria-label="Закрепить поручение" aria-pressed="' + selected + '">' + main +
+      '<span class="ui-menu__trailing ui-menu__hover-command">' + icon('\uea09') + icon('\ue97c') + '</span></button></td>';
   }
   let commands = '';
   if (type === 'actions') commands = command('\ue660', 'Изменить') + command('\ue65c', 'Удалить', 'danger');
@@ -89,30 +86,101 @@ function preview(type, selected, position, hierarchy, state, hover) {
     commands = '<button type="button" class="btn btn--link btn--style-link btn--size-m">Кнопка</button>';
   }
   if (!commands) return '<td><button type="button"' + attrs + '>' + main + arrow + '</button></td>';
-  const hide = type === 'actions' ? ' item-hover-command' : '';
-  return '<td><div' + attrs + ' data-item-commands><button type="button" class="item-main">' + main + '</button>' +
-    '<span class="item-trailing' + hide + '">' + commands + '</span></div></td>';
+  const hide = type === 'actions' ? ' ui-menu__hover-command' : '';
+  return '<td><div' + attrs + ' data-menu-commands><button type="button" class="ui-menu__main" data-menu-action>' + main + '</button>' +
+    '<span class="ui-menu__trailing' + hide + '">' + commands + '</span></div></td>';
 }
 
-const groups = new Map();
+const groups = new Map([['Без стрелки', ''], ['Со стрелкой', '']]);
+const choices = new Map();
 for (const [type, selected, position, hierarchy, resting, hovered] of variants) {
-  const name = groupNames[type] + (hierarchy ? ' со стрелкой' : '');
+  const name = groupNames[type];
   const label = [positionNames[position]];
   if (type === 'checkbox' || type === 'radio') label.push(selected ? 'выбран' : 'не выбран');
   if (type === 'pin') label.push(selected ? 'закреплён' : 'не закреплён');
   if (type === 'extra command' || type === 'extra command2') label.push(type === 'extra command' ? 'иконка команды' : 'кнопка команды');
   const body = '<tr><th scope="row">' + label.join(', ') + '</th>' +
     preview(type, selected, position, hierarchy, resting, false) + preview(type, selected, position, hierarchy, hovered, true) + '</tr>';
-  groups.set(name, (groups.get(name) ?? '') + body);
+  if (name) {
+    groups.set(name, (groups.get(name) ?? '') + body);
+  } else {
+    const key = type + '-' + hierarchy;
+    choices.set(key, (choices.get(key) ?? '') + body);
+  }
 }
 
 const showcase = document.querySelector('#item-showcase');
-showcase.addEventListener('click', (event) => {
-  const pin = event.target.closest('[data-item-pin]');
-  if (pin) pin.setAttribute('aria-pressed', String(pin.getAttribute('aria-pressed') !== 'true'));
-});
+const actions = document.querySelector('#item-actions');
+
 for (const [name, body] of groups) {
-  showcase.insertAdjacentHTML('beforeend', '<section class="item-matrix"><h3>' + name + '</h3>' +
+  const target = body ? actions : showcase;
+  target.insertAdjacentHTML('beforeend', '<section class="item-matrix"><h3>' + name + '</h3>' +
     '<div class="item-matrix-scroll"><table><thead><tr><th scope="col">Вариант</th><th scope="col">Покой</th><th scope="col">Наведение</th></tr></thead>' +
-    '<tbody>' + body + '</tbody></table></div></section>');
+    (body ? '<tbody>' + body + '</tbody>' : '<tbody data-arrow="' + (name === 'Со стрелкой') + '"></tbody>') +
+    '</table></div></section>');
 }
+
+function bindFilter(id, render) {
+  const control = document.getElementById(id);
+  const update = () => render(control.querySelector(':checked').value);
+  control.addEventListener('change', update);
+  update();
+}
+
+const styles = ['secondary', 'primary', 'success', 'danger', 'warning', 'info'];
+bindFilter('style-mode', mode => {
+  const action = '<button type="button" class="btn btn--link btn--size-m ui-menu__action" data-menu-action>Кнопка</button>';
+  document.querySelector('#menu-styles tbody').innerHTML = styles.map(style => {
+    const cells = ['', ' is-hover'].map(state => {
+      const classes = 'ui-menu__item ui-menu__item--' + style + state;
+      if (mode === 'plain') return '<td><button type="button" class="' + classes + '">Поручение</button></td>';
+      return '<td><div class="' + classes + ' ui-menu__item--buttons">' +
+        '<button type="button" class="ui-menu__command" data-menu-action>Поручение</button>' +
+        action.repeat(style === 'secondary' ? 2 : 1) + '</div></td>';
+    });
+    return '<tr><th scope="row">' + style + '</th>' + cells.join('') + '</tr>';
+  }).join('');
+});
+
+bindFilter('item-type', type => {
+  for (const body of showcase.querySelectorAll('tbody[data-arrow]')) {
+    body.innerHTML = choices.get(type + '-' + body.dataset.arrow);
+  }
+});
+
+bindFilter('action-type', type => {
+  const title = groupNames[type === 'extra' ? 'extra command' : type];
+  for (const section of actions.querySelectorAll('.item-matrix')) {
+    section.hidden = section.querySelector('h3').textContent !== title;
+  }
+});
+
+function renderChoiceMode(mode) {
+  for (const section of document.querySelectorAll('[data-mode]')) {
+    section.hidden = section.dataset.mode !== mode;
+  }
+}
+
+// Glyphs from _menu/item (90267:61673).
+const commandIcons = {
+  'Задача': '\ue739', 'Документ': '\ue919', 'Скопировать ссылку': '\ue6a7',
+  'Распечатать': '\ue633', 'Пометить': '\uea18', 'Таблица Excel': '\ue737', 'Презентация PowerPoint': '\ue733'
+};
+const commands = [...document.querySelectorAll('#command-examples button.ui-menu__item')].map(button => ({
+  button, label: button.textContent, glyph: commandIcons[button.textContent]
+}));
+bindFilter('command-icons', position => {
+  document.querySelector('#comment-example').hidden = position !== 'comments';
+  document.querySelector('#command-examples').hidden = position === 'comments';
+  if (position === 'comments') return;
+  for (const { button, label, glyph } of commands) {
+    const caption = document.createElement('span');
+    caption.className = 'ui-menu__choice-text';
+    caption.textContent = label;
+    button.replaceChildren(caption);
+    button.classList.toggle('ui-menu__choice', position !== 'none' && Boolean(glyph));
+    if (position !== 'none' && glyph) {
+      button.insertAdjacentHTML(position === 'left' ? 'afterbegin' : 'beforeend', icon(glyph));
+    }
+  }
+});

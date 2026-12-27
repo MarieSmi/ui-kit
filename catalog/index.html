@@ -14,6 +14,9 @@
 <link rel="stylesheet" href="../components/checkbox/checkbox.css" data-kit="checkbox">
 <link rel="stylesheet" href="../components/chips/chips.css" data-kit="chips">
 <link rel="stylesheet" href="../components/close-button/close-button.css" data-kit="close-button">
+<link rel="stylesheet" href="../components/main-action-button/main-action-button.css" data-kit="main-action-button">
+<link rel="stylesheet" href="../components/main-action-button-icon/main-action-button-icon.css" data-kit="main-action-button-icon">
+<link rel="stylesheet" href="../components/done-button/done-button.css" data-kit="done-button">
 <link rel="stylesheet" href="../components/arrow-button/arrow-button.css" data-kit="arrow-button">
 <link rel="stylesheet" href="../components/back/back.css" data-kit="back">
 <link rel="stylesheet" href="../components/breadcrumbs/breadcrumbs.css" data-kit="breadcrumbs">
@@ -222,7 +225,7 @@ section > p.lead { margin: 0 0 18px; color: var(--muted); max-width: 65ch; }
 .comp[hidden] { display: none; }
 .comp-head .comp-tool { align-self: baseline; margin-left: auto; display: flex; align-items: baseline; gap: 6px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
 .btn-set { display: grid; gap: 6px; }
-#button-body { display: grid; gap: 32px; } /* отступ между видами кнопок */
+#main-action-body, #button-body { display: grid; gap: 32px; } /* отступ между видами кнопок */
 .btn-set h4 { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 13px; font-weight: 600; }
 .btn-set h4 code, .btn-set h4 span { font: 400 12px var(--mono); color: var(--muted); }
 .comp .btn-note { font-size: 12px; color: var(--muted); }
@@ -379,11 +382,13 @@ section > p.lead { margin: 0 0 18px; color: var(--muted); max-width: 65ch; }
     <nav class="lib-group" aria-label="Стандартные">
       <button type="button" class="lib-group-title" aria-expanded="true">Стандартные</button>
       <a class="lib-item" href="#button">Кнопка</a>
+      <a class="lib-item" href="#main-action-button">Кнопки главных действий</a>
       <a class="lib-item" href="#checkbox">Чекбокс</a>
       <a class="lib-item" href="#chips">Чипсы</a>
       <a class="lib-item" href="#input">Поля ввода</a>
       <a class="lib-item" href="#master-list">Мастер-список</a>
       <a class="lib-item" href="#close-button">Кнопка закрытия</a>
+      <a class="lib-item" href="#done-button">Кнопка сохранения</a>
       <a class="lib-item" href="#arrow-button">Кнопка-стрелка</a>
       <a class="lib-item" href="#back">Кнопка «Назад»</a>
       <a class="lib-item" href="#breadcrumbs">Хлебные крошки</a>
@@ -462,6 +467,10 @@ section > p.lead { margin: 0 0 18px; color: var(--muted); max-width: 65ch; }
         </div>
         <div id="button-body"></div>
       </article>
+      <article class="comp" id="main-action-button">
+        <div class="comp-head"><h3>Кнопки главных действий</h3></div>
+        <div id="main-action-body"></div>
+      </article>
       <article class="comp" id="checkbox">
         <div class="comp-head"><h3>Чекбокс</h3><code>components/checkbox</code>
           <label class="comp-tool" for="cb-pos">captionPosition
@@ -488,6 +497,14 @@ section > p.lead { margin: 0 0 18px; color: var(--muted); max-width: 65ch; }
           </label>
         </div>
         <div id="close-button-body"></div>
+      </article>
+      <article class="comp" id="done-button">
+        <div class="comp-head"><h3>Кнопка сохранения</h3><code>components/done-button</code>
+          <label class="comp-tool" for="done-size">size
+            <select id="done-size"><option value="m">m · 24</option><option value="l">l · 28</option><option value="xl" selected>xl · 32</option><option value="5xl">5xl · 48</option></select>
+          </label>
+        </div>
+        <div id="done-button-body"></div>
       </article>
       <article class="comp" id="arrow-button">
         <div class="comp-head"><h3>Кнопка-стрелка</h3><code>components/arrow-button</code>
@@ -951,6 +968,45 @@ section > p.lead { margin: 0 0 18px; color: var(--muted); max-width: 65ch; }
     }
     host.innerHTML = set('Виды', '.close-button', [['toolButton', 'tool-button'], ['linkButton', 'link-button'], ['functionalButton', 'functional-button']]) +
       set('Поверх картинки и снаружи окна', '.close-button--external', [['external', 'external'], ['externalWide', 'external-wide']], true);
+  }
+
+  function buildMainActions() {
+    var states = CL_STATES.concat([['readOnly', ' is-readonly']]);
+    function group(title, id, base, styles) {
+      var iconOnly = id === 'main-action-button-icon';
+      return '<div class="btn-set"><h4>' + title + ' <code>.' + id + '</code></h4>' +
+        '<div class="btn-scroll"><table class="btn-grid"><tr><th></th>' +
+        states.map(function (state) { return '<th>' + state[0] + '</th>'; }).join('') + '</tr>' +
+        styles.map(function (style) {
+          return '<tr><th>' + style + '</th>' + states.map(function (state) {
+            return '<td><button type="button" class="' + base + ' ' + id + '--' + style.split(' ')[0] + state[1] + '"' +
+              (state[0] === 'readOnly' ? ' disabled' : '') + (iconOnly ? ' aria-label="Добавить"' : '') +
+              '><span class="btn__icon" aria-hidden="true"></span>' + (iconOnly ? '' : 'Объект') + '</button></td>';
+          }).join('') + '</tr>';
+        }).join('') + '</table></div></div>';
+    }
+    document.getElementById('main-action-body').innerHTML =
+      group('С текстом', 'main-action-button', 'btn btn--size-m btn--same-outlined btn--style-brand main-action-button', ["main","extra"]) +
+      group('Без текста', 'main-action-button-icon', 'btn btn--icon main-action-button-icon', ["brand (main)","default (extra)","pale (content)"]);
+  }
+
+  function buildDoneButtons() {
+    var size = document.getElementById('done-size').value;
+    var styles = [
+      ['success', 'btn--filled btn--style-success'],
+      ['unaccented', 'btn--outlined btn--style-success'],
+      ['pale', 'btn--filled btn--style-pale']
+    ];
+    document.getElementById('done-button-body').innerHTML =
+      '<div class="btn-set"><h4>Виды <code>.done-button</code></h4>' +
+      '<div class="btn-scroll"><table class="btn-grid"><tr><th></th>' +
+      CL_STATES.map(function (state) { return '<th>' + state[0] + '</th>'; }).join('') + '</tr>' +
+      styles.map(function (style) {
+        return '<tr><th>' + style[0] + '</th>' + CL_STATES.map(function (state) {
+          return '<td><button type="button" class="btn btn--icon done-button ' + style[1] + ' btn--size-' + size + state[1] +
+            '" aria-label="Сохранить"><span class="btn__icon" aria-hidden="true"></span></button></td>';
+        }).join('') + '</tr>';
+      }).join('') + '</table></div></div>';
   }
 
   // Переключатель: по виду — таблица «значение × состояние» по viewMode из Saby; размер и положение подписи — переключатели.
@@ -1799,9 +1855,9 @@ section > p.lead { margin: 0 0 18px; color: var(--muted); max-width: 65ch; }
     cell.appendChild(tray); document.getElementById('te-states').appendChild(cell);
   });
 
-  var ROUTES = { all: 'all', icons: 'icons', components: 'components', button: 'components', checkbox: 'components', chips: 'components', 'close-button': 'components', 'arrow-button': 'components', back: 'components', breadcrumbs: 'components', combobox: 'components', menu: 'components', 'switch': 'components', tumbler: 'components', tabs: 'components', accordion: 'components', 'scroll-shadow': 'components', input: 'components', toolbar: 'components', widget: 'components', 'builder-header': 'components', 'left-sidebar': 'components', 'right-sidebar': 'components', shop: 'components', 'property-editor': 'components', 'pg-editors': 'components', 'text-editor': 'components', 'master-list': 'components', 'demo-frame': 'components', 'builder-window': 'components',
+  var ROUTES = { all: 'all', icons: 'icons', components: 'components', button: 'components', 'main-action-button': 'components', checkbox: 'components', chips: 'components', 'close-button': 'components', 'done-button': 'components', 'arrow-button': 'components', back: 'components', breadcrumbs: 'components', combobox: 'components', menu: 'components', 'switch': 'components', tumbler: 'components', tabs: 'components', accordion: 'components', 'scroll-shadow': 'components', input: 'components', toolbar: 'components', widget: 'components', 'builder-header': 'components', 'left-sidebar': 'components', 'right-sidebar': 'components', shop: 'components', 'property-editor': 'components', 'pg-editors': 'components', 'text-editor': 'components', 'master-list': 'components', 'demo-frame': 'components', 'builder-window': 'components',
     tokens: 'tokens', colors: 'tokens', sizes: 'tokens', shadows: 'tokens' };
-  var COMPS = ['button', 'checkbox', 'chips', 'close-button', 'arrow-button', 'back', 'breadcrumbs', 'combobox', 'menu', 'switch', 'tumbler', 'tabs', 'accordion', 'scroll-shadow', 'input', 'toolbar', 'widget', 'builder-header', 'left-sidebar', 'right-sidebar', 'shop', 'property-editor', 'pg-editors', 'text-editor', 'master-list', 'demo-frame', 'builder-window'], TOKEN_SECTIONS = ['colors', 'sizes', 'shadows'];
+  var COMPS = ['button', 'main-action-button', 'checkbox', 'chips', 'close-button', 'done-button', 'arrow-button', 'back', 'breadcrumbs', 'combobox', 'menu', 'switch', 'tumbler', 'tabs', 'accordion', 'scroll-shadow', 'input', 'toolbar', 'widget', 'builder-header', 'left-sidebar', 'right-sidebar', 'shop', 'property-editor', 'pg-editors', 'text-editor', 'master-list', 'demo-frame', 'builder-window'], TOKEN_SECTIONS = ['colors', 'sizes', 'shadows'];
   var group = null, comp = 'button', libNav = document.getElementById('lib-nav'), menuBtn = document.getElementById('lib-menu');
   function nav(sel) { return [].slice.call(document.querySelectorAll(sel)); }
   function setMenu(open) { libNav.classList.toggle('is-open', open); menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
@@ -1866,11 +1922,13 @@ section > p.lead { margin: 0 0 18px; color: var(--muted); max-width: 65ch; }
     ]],
     ['Стандартные', [
       { id: 'button', title: 'Кнопка', sum: '8 видов, стили, размеры m, xl и 5xl, кнопка-иконка.', table: '#button-body table', cells: [[1, 1], [2, 1], [7, 1]] },
+      { id: 'main-action-button', title: 'Кнопки главных действий', sum: 'Добавление объекта. Два варианта с текстом и три без текста.', nodes: '#main-action-body tr:nth-child(2) td:nth-child(2) > .btn', wrap: 'cl-row' },
       { id: 'checkbox', title: 'Чекбокс', sum: 'Outlined, filled и ghost, третье состояние, подпись слева или справа.', table: '#checkbox-body table', cells: [[1, 1], [2, 1]] },
       { id: 'chips', title: 'Чипсы', sum: 'Контрастные и обычные, круглые, с иконкой и счётчиком, размеры m, l, xl и 5xl.', table: '#chips-body table', cells: [[1, 1], [2, 1]] },
       { id: 'input', title: 'Поля ввода', sum: 'Однострочное, многострочное, дата и время; метка слева, сверху или прыгающая.', table: '#input-body table', cells: [[1, 1], [1, 2]] },
       { id: 'master-list', title: 'Мастер-список', sum: '«Список» и «Навигация», счётчики, дерево до 3 уровней, заголовок группы.', nodes: '#master-list-body .ml-tree > .ml__group, #master-list-body .ml-tree > .ml', wrap: 'ml-tree' },
       { id: 'close-button', title: 'Кнопка закрытия', sum: 'Крестик закрытия окна или панели: пять видов, размеры s, m и l.', nodes: '#close-button-body td:nth-child(2) > .close-button', wrap: 'cl-row' },
+      { id: 'done-button', title: 'Кнопка сохранения', sum: 'Галочка для сохранения изменений. Три стиля, размеры m, l, xl и 5xl.', nodes: '#done-button-body td:nth-child(2) > .done-button', wrap: 'cl-row' },
       { id: 'arrow-button', title: 'Кнопка-стрелка', sum: 'Листание галереи и списка, раскрытие, переход дальше: круглая и вытянутая, пять размеров.', nodes: '#arrow-button-body td:nth-child(2) > .arrow-button', wrap: 'cl-row' },
       { id: 'back', title: 'Кнопка «Назад»', sum: 'Возврат к предыдущему экрану и одновременно его название: стрелка или стрелка в круге.', nodes: '#back-body .btn-set:nth-child(1) tr:nth-child(2) td:nth-child(2) > .back, #back-body .btn-set:nth-child(2) tr:nth-child(2) td:nth-child(2) > .back', wrap: 'bk-col' },
       { id: 'breadcrumbs', title: 'Хлебные крошки', sum: 'Путь до текущей папки; с кнопкой «Назад» — шапка проводника. Длинный путь сворачивается в «…».', nodes: '#breadcrumbs-body .btn-set:nth-child(1) tr:nth-child(1) .breadcrumbs, #breadcrumbs-body .btn-set:nth-child(3) .bc-box:nth-child(1) > .breadcrumbs-path', wrap: 'bk-col' },
@@ -2047,6 +2105,7 @@ section > p.lead { margin: 0 0 18px; color: var(--muted); max-width: 65ch; }
   document.getElementById('ch-size').addEventListener('change', buildChips);
   document.getElementById('ch-pos').addEventListener('change', buildChips);
   document.getElementById('cl-size').addEventListener('change', buildCloseButtons);
+  document.getElementById('done-size').addEventListener('change', buildDoneButtons);
   document.getElementById('bk-size').addEventListener('change', buildBack);
   ['cmb-size', 'cmb-border'].forEach(function (id) { document.getElementById(id).addEventListener('change', buildCombobox); });
   document.getElementById('tb-size').addEventListener('change', buildTumbler);
@@ -2060,7 +2119,7 @@ section > p.lead { margin: 0 0 18px; color: var(--muted); max-width: 65ch; }
 
   var start = location.hash.slice(1);
   if (!go(start, false)) go('all', false);
-  buildButtons(); buildCheckboxes(); buildChips(); buildCloseButtons(); buildArrowButtons(); buildBack(); buildBreadcrumbs(); buildCombobox(); buildSwitch(); buildTumbler(); buildTabs(); buildAccordion(); buildScrollShadow(); buildInputs(); buildToolbars(); buildWidgets(); buildBuilderHeader(); buildLeftSidebar(); buildRightSidebar(); buildShop(); buildPropertyEditor(); buildPgEditors(); buildMasterList(); buildColors(); buildSizes(); buildShadows();
+  buildMainActions(); buildButtons(); buildCheckboxes(); buildChips(); buildCloseButtons(); buildDoneButtons(); buildArrowButtons(); buildBack(); buildBreadcrumbs(); buildCombobox(); buildSwitch(); buildTumbler(); buildTabs(); buildAccordion(); buildScrollShadow(); buildInputs(); buildToolbars(); buildWidgets(); buildBuilderHeader(); buildLeftSidebar(); buildRightSidebar(); buildShop(); buildPropertyEditor(); buildPgEditors(); buildMasterList(); buildColors(); buildSizes(); buildShadows();
   buildTiles(); buildIcons();
   if (ROUTES[start]) { // открыт по адресу страницы: браузер прокрутил бы к якорю, а страница начинается с начала.
     // На время загрузки убираем якорь из адреса, после неё возвращаем и встаём в начало

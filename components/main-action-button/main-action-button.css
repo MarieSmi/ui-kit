@@ -1,0 +1,27 @@
+/*! plus/text https://www.figma.com/design/nuC4KFMiS36uDWDUp9wKGl/?node-id=33495-13868
+ * doubleButton 33495:12618, extra — same_outlined. После button.css. */
+.main-action-button {
+  --btn-h: var(--inline_height-inline_height_mt);
+  --btn-is: var(--icon-icon_size-icon-size_m);
+  --btn-if: var(--icon-font-family-m_icon_font-family);
+}
+.main-action-button > .btn__icon::before { content: "\eadd"; }
+.main-action-button--main {
+  --btn-ic-r: var(--icon-contrast_icon-color);
+  --btn-gap: var(--offset-offset_xs);
+  padding-inline: 0 var(--offset-offset_m); /* нет токена */
+}
+.main-action-button--main > .btn__icon {
+  box-sizing: content-box;
+  height: var(--btn-h);
+  padding-inline: var(--offset-offset_xs);
+  border-radius: var(--btn-radius);
+  background: var(--extra-brand_color);
+}
+.main-action-button--main:is(:disabled, .is-readonly) {
+  --btn-bg-ro: transparent;
+}
+.main-action-button--main:is(:disabled, .is-readonly) > .btn__icon {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--border-readonly_border-color); /* нет токена */
+}

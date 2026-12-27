@@ -1,0 +1,30 @@
+/*! plus/ellipse https://www.figma.com/design/nuC4KFMiS36uDWDUp9wKGl/?node-id=4008-17821
+ * brand 33773:12248, ellipse 33215:12905, pale 49082:53646. После button.css. */
+.main-action-button-icon {
+  --btn-h: var(--inline_height-inline_height_mt);
+  width: var(--inline_height-inline_height_3xl);
+}
+.main-action-button-icon > .btn__icon::before { content: "\eadd"; }
+.main-action-button-icon--brand {
+  --btn-ic-r: var(--icon-contrast_icon-color);
+  --btn-bg-r: var(--extra-brand_color);
+  --btn-bg-a: var(--extra-brand_hover_color);
+  --btn-sh-h: 0 0 var(--blur-shadow-blur_d) color-mix(in srgb, var(--extra-brand_color) 40%, transparent); /* нет токена */
+  --btn-sh-a: 0 0 transparent; /* нет токена */
+}
+.main-action-button-icon--default {
+  --btn-bg-r: var(--background-background-color);
+  --btn-bg-a: var(--background-active_background-color);
+  --btn-bd-r: var(--border-pale_border-color);
+  --btn-sh-h: var(--btn-sh-d);
+}
+.main-action-button-icon--pale {
+  --btn-h: var(--inline_height-inline_height_m);
+  --btn-is: var(--icon-icon_size-icon-size_s);
+  --btn-if: var(--icon-font-family-s_icon_font-family);
+  --btn-bg-r: var(--background-contrast-pale_color);
+  --btn-bg-a: var(--background-contrast-pale_hover_color);
+  --btn-bd-h: var(--border-hover_border-color);
+  width: auto;
+  padding-inline: var(--offset-offset_st);
+}
